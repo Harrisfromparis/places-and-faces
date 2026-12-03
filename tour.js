@@ -7,13 +7,13 @@
   const info = (pitch, yaw, text) => ({pitch, yaw, type: 'info', text, cssClass: 'pf-hot pf-info'});
 
   const SCENES = [
-    {id: 'outside', chip: 'The street', title: 'The street', panorama: wix('b78ffe_4b522dc9a2af43daac9f83e9eaeb26ba~mv2.jpg'), yaw: -6, pitch: 2,
+    {id: 'outside', chip: 'The street', title: 'The street', panorama: wix('b78ffe_2332951ddd6d4c9a940d315d1c67eed2~mv2.jpg'), yaw: -6, pitch: 2,
       note: 'The street outside. The clinic is the white and blue building ahead.',
       hotSpots: [link(-2, -6, 'entrance', 'Walk to the entrance')]},
-    {id: 'entrance', chip: 'The entrance', title: 'The entrance', panorama: wix('b78ffe_5d26426cc4944bafb1ed6a5c28c72049~mv2.jpg'), yaw: 3, pitch: 0,
+    {id: 'entrance', chip: 'The entrance', title: 'The entrance', panorama: wix('b78ffe_34de3aeec5024f68b03fe6e273a14ba6~mv2.jpg'), yaw: 3, pitch: 0,
       note: 'The front of the building. The glass doors lead into the lobby, with level paving up to the door.',
       hotSpots: [link(-6, 3, 'lobby', 'Go in through the glass doors'), link(-8, -140, 'outside', 'Back to the street')]},
-    {id: 'lobby', chip: 'The lobby', title: 'The lobby', panorama: wix('b78ffe_ca884bc2a00a4ea0844e1d77d67e097d~mv2.jpg'), yaw: -9, pitch: 0,
+    {id: 'lobby', chip: 'The lobby', title: 'The lobby', panorama: wix('b78ffe_f2b27e6f167f437a9eef381896dfa54d~mv2.jpg'), yaw: -9, pitch: 0,
       note: 'Inside the lobby. The lift is straight ahead, the stairs are on the left and the pharmacy door is beside the lift.',
       hotSpots: [link(-6, -9, 'lobby-lift', 'Walk to the lift'), info(0, -102, 'Stairs, with handrail'), info(2, -36, 'Pharmacy'), link(-10, -170, 'entrance', 'Back to the entrance')]},
     {id: 'lobby-lift', chip: 'By the lift', title: 'By the lift', panorama: local('lobby-lift'), yaw: 30, pitch: -4,
@@ -26,8 +26,8 @@
       note: 'Inside the lift. The buttons are on the panel to your left, with handrails on the walls. Press 1 for the first floor.',
       hotSpots: [info(-14, -78, 'Lift buttons: press 1 for the first floor'), link(-10, 3, 'first-floor', 'Step out on the first floor')]},
     {id: 'first-floor', chip: 'First floor', title: 'First floor landing', panorama: local('first-floor'), yaw: 0, pitch: -2,
-      note: "The first-floor landing. The doctors' names are on the wall beside the lift. Go straight ahead through the doorway for reception.",
-      hotSpots: [link(-10, 10, 'corridor', 'Through to reception'), info(-1, -24, "Doctors' names"), info(-4, 100, 'Stairs'), link(-8, -91, 'in-lift', 'Back into the lift')]},
+      note: "The first-floor landing. The practice directory is on the wall beside the lift. Go straight ahead through the doorway for reception.",
+      hotSpots: [link(-10, 10, 'corridor', 'Through to reception'), info(-1, -24, 'Practice directory'), info(-4, 100, 'Stairs'), link(-8, -91, 'in-lift', 'Back into the lift')]},
     {id: 'corridor', chip: 'Corridor', title: 'Corridor to reception', panorama: local('corridor'), yaw: 0, pitch: -2,
       note: 'A short corridor. Reception is through the open doorway straight ahead.',
       hotSpots: [link(-7, 2, 'reception', 'Go through to reception')]},

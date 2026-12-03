@@ -31,7 +31,7 @@ export class StreetMap {
     this.failed = false;
     map.on('error', e => { if (!this.loaded) { this.failed = true; this.onStatus?.('offline', e?.error?.message); } });
     const el = document.createElement('div'); el.className = 'pin-entrance';
-    el.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V18a12 12 0 0 1 24 0v18" fill="#fff" stroke="#151719" stroke-width="2.5"/><circle cx="20" cy="20" r="4.5" fill="#B8502E"/></svg><span></span>';
+    el.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V18a12 12 0 0 1 24 0v18" fill="#fff" stroke="#121212" stroke-width="2.5"/><circle cx="20" cy="20" r="4.5" fill="#FC5200"/></svg><span></span>';
     el.querySelector('span').textContent = label || 'Entrance';
     el.setAttribute('role', 'img'); el.setAttribute('aria-label', (label || 'Entrance') + ' — entrance');
     this.entryMarker = new ml.Marker({element: el, anchor: 'bottom'}).setLngLat([entry.lon, entry.lat]).addTo(map);
@@ -43,14 +43,14 @@ export class StreetMap {
   addLayers() {
     const m = this.map;
     for (const id of ['pf-accuracy', 'pf-heading', 'pf-route', 'pf-me']) m.addSource(id, {type: 'geojson', data: fc([])});
-    m.addLayer({id: 'pf-accuracy', type: 'fill', source: 'pf-accuracy', paint: {'fill-color': '#151719', 'fill-opacity': .08}});
-    m.addLayer({id: 'pf-accuracy-line', type: 'line', source: 'pf-accuracy', paint: {'line-color': '#151719', 'line-opacity': .25, 'line-width': 1}});
+    m.addLayer({id: 'pf-accuracy', type: 'fill', source: 'pf-accuracy', paint: {'fill-color': '#121212', 'fill-opacity': .08}});
+    m.addLayer({id: 'pf-accuracy-line', type: 'line', source: 'pf-accuracy', paint: {'line-color': '#121212', 'line-opacity': .25, 'line-width': 1}});
     m.addLayer({id: 'pf-route-casing', type: 'line', source: 'pf-route', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#FFFFFF', 'line-width': 9}});
-    m.addLayer({id: 'pf-route', type: 'line', source: 'pf-route', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#B8502E', 'line-width': 5}, filter: ['!=', ['get', 'kind'], 'bearing']});
-    m.addLayer({id: 'pf-route-bearing', type: 'line', source: 'pf-route', layout: {'line-cap': 'round'}, paint: {'line-color': '#B8502E', 'line-width': 4, 'line-dasharray': [1, 2]}, filter: ['==', ['get', 'kind'], 'bearing']});
-    m.addLayer({id: 'pf-heading', type: 'fill', source: 'pf-heading', paint: {'fill-color': '#151719', 'fill-opacity': .22}});
+    m.addLayer({id: 'pf-route', type: 'line', source: 'pf-route', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#FC5200', 'line-width': 5}, filter: ['!=', ['get', 'kind'], 'bearing']});
+    m.addLayer({id: 'pf-route-bearing', type: 'line', source: 'pf-route', layout: {'line-cap': 'round'}, paint: {'line-color': '#FC5200', 'line-width': 4, 'line-dasharray': [1, 2]}, filter: ['==', ['get', 'kind'], 'bearing']});
+    m.addLayer({id: 'pf-heading', type: 'fill', source: 'pf-heading', paint: {'fill-color': '#121212', 'fill-opacity': .22}});
     m.addLayer({id: 'pf-me-ring', type: 'circle', source: 'pf-me', paint: {'circle-radius': 11, 'circle-color': '#FFFFFF'}});
-    m.addLayer({id: 'pf-me', type: 'circle', source: 'pf-me', paint: {'circle-radius': 7, 'circle-color': '#151719'}});
+    m.addLayer({id: 'pf-me', type: 'circle', source: 'pf-me', paint: {'circle-radius': 7, 'circle-color': '#121212'}});
     if (this.pending) { const p = this.pending; this.pending = null; p(); }
   }
   ready(fn) { if (this.loaded) fn(); else this.pending = fn; }

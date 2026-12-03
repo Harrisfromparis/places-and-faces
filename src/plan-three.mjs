@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/OrbitControls.js';
 
-const C = {paper: 0xF5F3EE, paper2: 0xECE8E0, white: 0xFFFFFF, ink: 0x151719, muted: 0x5E5F5B, line: 0xD9D4CA, clay: 0xB8502E, gold: 0xB08A3E};
+const C = {paper: 0xF7F7FA, paper2: 0xEEEEF3, white: 0xFFFFFF, ink: 0x121212, muted: 0x5B5B66, line: 0xE3E3EA, clay: 0xFC5200, gold: 0xB08A3E};
 const GAP = 175;
 
 export function webglAvailable() {
@@ -114,11 +114,11 @@ export class PlanThree {
   }
   label(text, big = false) {
     const c = document.createElement('canvas'), dpr = 2, fs = big ? 30 : 24;
-    const ctx = c.getContext('2d'); ctx.font = `${big ? 'italic ' : ''}${fs}px "Instrument Serif", Georgia, serif`;
+    const ctx = c.getContext('2d'); ctx.font = `${big ? '700 ' : '600 '}${fs}px "Inter Tight", system-ui, sans-serif`;
     const w = Math.ceil(ctx.measureText(text).width) + 28; c.width = w * dpr; c.height = (fs + 18) * dpr;
-    ctx.scale(dpr, dpr); ctx.font = `${big ? 'italic ' : ''}${fs}px "Instrument Serif", Georgia, serif`;
+    ctx.scale(dpr, dpr); ctx.font = `${big ? '700 ' : '600 '}${fs}px "Inter Tight", system-ui, sans-serif`;
     if (!big) { ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.beginPath(); ctx.roundRect(0, 0, w, fs + 18, 10); ctx.fill(); }
-    ctx.fillStyle = big ? '#B8502E' : '#151719'; ctx.textBaseline = 'middle'; ctx.fillText(text, 14, (fs + 18) / 2 + 1);
+    ctx.fillStyle = big ? '#FC5200' : '#121212'; ctx.textBaseline = 'middle'; ctx.fillText(text, 14, (fs + 18) / 2 + 1);
     const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
     const s = new T.Sprite(new T.SpriteMaterial({map: tex, depthTest: big, transparent: true}));
     const k = big ? .9 : .62; s.scale.set(w * k, (fs + 18) * k, 1); s.renderOrder = 5; return s;

@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ctx, pg = page(b, 1440, 900)
     pg.goto(BASE); pg.wait_for_function('window.__pf && window.__pf.path')
     ok('default destination is Consultation 4 via lift', pg.evaluate('__pf.dest') == 'consult4' and 'lift1' in pg.evaluate('__pf.path'))
-    ok('fonts self-hosted (Instrument Serif loaded)', pg.evaluate("document.fonts.check('16px \"Instrument Serif\"')"))
+    ok('fonts self-hosted (Inter Tight 700 loaded)', pg.evaluate("document.fonts.load('700 16px \"Inter Tight\"').then(f => f.length > 0)"))
     shot(pg, 'desktop-plan.png')
     # search
     pg.fill('#destInput', 'seat 6'); pg.wait_for_timeout(100)

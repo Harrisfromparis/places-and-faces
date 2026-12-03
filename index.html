@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Places &amp; Faces — Know the place before you go</title>
 <meta name="description" content="Places & Faces audits buildings for access and sensory conditions and turns what we find into route guides anyone can read before a visit. Universal design, from Waterford, Ireland.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
@@ -22,10 +19,11 @@
     </a>
     <nav aria-label="Main">
       <ul>
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#standard">The standard</a></li>
-        <li><a href="plan.html">Plan a visit</a></li>
-        <li><a class="nav-cta" href="#contact">Contact</a></li>
+        <li class="opt"><a href="#look-around">360° walk</a></li>
+        <li class="opt"><a href="#how">How it works</a></li>
+        <li class="opt"><a href="#standard">The standard</a></li>
+        <li class="opt"><a class="nav-out" href="#contact">For venues</a></li>
+        <li><a class="nav-cta" href="plan.html">Plan a visit</a></li>
       </ul>
     </nav>
   </div>
@@ -37,21 +35,20 @@
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow">Universal design · Ireland</p>
-      <h1>Know the place<br><em>before</em> you go.</h1>
-      <p class="lede">We audit buildings for access and sensory conditions, then turn what we find into a clear route guide anyone can read before a visit.</p>
+      <h1>Know the place <em>before</em> you go.</h1>
+      <p class="lede">We audit buildings for access and sensory conditions, then turn what we find into a route guide anyone can follow, from the street to the seat.</p>
       <div class="actions">
         <a class="btn" href="plan.html">Plan a visit</a>
-        <a class="btn ghost" href="#contact">Bring us to your venue</a>
+        <a class="btn ghost-light" href="#look-around">Take the 360° walk</a>
       </div>
     </div>
-    <figure class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 400 440">
-        <path class="arch" d="M70 420V200a130 130 0 0 1 260 0v220"/>
-        <path class="arch thin" d="M110 420V205a90 90 0 0 1 180 0v215"/>
-        <line class="floor" x1="20" y1="420" x2="380" y2="420"/>
-        <circle class="face" cx="200" cy="210" r="34"/>
-        <path class="route" d="M200 420 C200 360 200 300 200 244"/>
-      </svg>
+    <figure class="route-card" aria-label="Sample route: step-free, low noise, four minutes from the door to reception">
+      <svg class="squiggle" viewBox="0 0 400 150" aria-hidden="true"><path d="M14 96c30-46 62-58 88-34s30 58 70 50 34-70 78-66 26 58 64 56 46-40 72-50"/><circle cx="14" cy="96" r="9" fill="#fff"/><circle cx="386" cy="52" r="9" fill="#FC5200"/></svg>
+      <dl class="route-stats">
+        <div><dt>Steps</dt><dd>0</dd></div>
+        <div><dt>Noise</dt><dd>Low</dd></div>
+        <div><dt>Door to desk</dt><dd>4 min</dd></div>
+      </dl>
     </figure>
   </div>
 </section>
@@ -63,21 +60,37 @@
 </section>
 
 <section class="pair">
-  <div class="wrap pair-grid">
-    <article>
-      <span class="num">01</span>
-      <h2>Places</h2>
-      <p>The building is audited over a real day: noise, light, crowds, temperature, routes, doors, seating, quiet spaces. The venue agrees improvements and prepares supports before anyone arrives.</p>
-    </article>
-    <article>
-      <span class="num">02</span>
-      <h2>Faces</h2>
-      <p>The person visiting sees the route from the car park to the seat, what each space is like, and which supports are ready. They plan the visit their way, with nothing left to guess.</p>
-    </article>
+  <div class="wrap">
+    <header class="section-head center">
+      <h2>Plan it. Preview it. <em>Arrive ready.</em></h2>
+      <p class="lede">Every guide is built from a real day on site, so the person visiting knows what to expect and the venue knows what to fix.</p>
+    </header>
+    <div class="pair-grid">
+      <article>
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 240 180"><rect class="t-card" x="40" y="22" width="160" height="136" rx="10"/><path class="t-ink" d="M70 136V84a50 50 0 0 1 100 0v52"/><circle class="t-dot" cx="120" cy="86" r="9"/><rect class="t-bar" x="58" y="40" width="60" height="7" rx="3"/></svg></div>
+        <span class="num">PLACES</span>
+        <h2>Audit the building</h2>
+        <p>Noise, light, crowds, temperature, routes, doors, seating and quiet spaces, measured over a real day. The venue agrees what to improve.</p>
+      </article>
+      <article>
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 240 180"><rect class="t-card" x="40" y="22" width="160" height="136" rx="10"/><path class="t-acc" d="M62 128c20-30 30-10 46-30s18-44 40-36 18 26 32 16"/><circle class="t-dot" cx="62" cy="128" r="6"/><circle class="t-dot" cx="180" cy="78" r="6"/><rect class="t-bar" x="58" y="40" width="80" height="7" rx="3"/></svg></div>
+        <span class="num">ROUTES</span>
+        <h2>Plan the journey</h2>
+        <p>Street, entrance, lift and seat in one route, shaped by what matters to you: step-free, quieter, softer light or fewer crowds.</p>
+      </article>
+      <article>
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 240 180"><rect class="t-card" x="40" y="22" width="160" height="136" rx="10"/><circle class="t-line" cx="120" cy="96" r="40"/><path class="t-ink" d="M80 96h80M120 56c-16 20-16 60 0 80M120 56c16 20 16 60 0 80"/><circle class="t-dot" cx="148" cy="70" r="7"/></svg></div>
+        <span class="num">FACES</span>
+        <h2>Preview the visit</h2>
+        <p>Walk every space in 360°, read it aloud or in easy-read, and ask for the supports you need before you set out.</p>
+      </article>
+    </div>
+    <div class="actions center"><a class="btn wide" href="plan.html">Get started</a></div>
   </div>
 </section>
 
 <section class="planner-band" id="planner">
+  <svg class="swoosh" viewBox="0 0 640 420" aria-hidden="true"><path d="M620 30C470 10 360 60 420 140s150 110 40 170-260 20-320 90"/></svg>
   <div class="wrap planner-grid">
     <div>
       <p class="eyebrow light">The route planner</p>
@@ -101,26 +114,22 @@
 
 <section class="look" id="look-around">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head center">
       <p class="eyebrow">Look around in 360°</p>
-      <h2>Stand at the door <em>before</em> you arrive.</h2>
-      <p class="lede">Walk from the street to the entrance and into the lobby. Drag, swipe or use the arrow keys to look around, and choose the markers or the rooms below to move on.</p>
+      <h2>Walk it <em>before</em> you arrive.</h2>
+      <p class="lede">Go from the street, through the front door and up in the lift, all the way to reception on the first floor. Drag, swipe or use the arrow keys to look around, and choose the markers or the spaces below to move on.</p>
     </header>
     <div class="pano-shell">
-      <div id="pano" class="pano" role="region" aria-label="360 degree tour of a clinic: street, entrance and lobby"></div>
+      <div id="pano" class="pano" role="region" aria-label="360 degree walk through a clinic, from the street to first-floor reception"></div>
       <button class="pano-start" type="button" id="panoStart">
-        <span class="tour-kind">Real clinic · 3 spaces</span>
-        <span class="tour-name">Start the 360° walk</span>
-        <span class="tour-go">Look around</span>
+        <span class="tour-kind">Real clinic · 9 spaces</span>
+        <span class="tour-name">Walk it from the street to reception</span>
+        <span class="tour-go">Start the 360° walk</span>
       </button>
     </div>
     <div class="pano-bar">
-      <div class="pano-rooms" role="group" aria-label="Choose a space">
-        <button type="button" class="chip" data-scene="outside" aria-pressed="true">1. The street</button>
-        <button type="button" class="chip" data-scene="entrance" aria-pressed="false">2. The entrance</button>
-        <button type="button" class="chip" data-scene="lobby" aria-pressed="false">3. The lobby</button>
-      </div>
-      <p class="small pano-credit">360° photos: Hillyfield Productions, December 2026 · Viewer: Pannellum (MIT licence)</p>
+      <div class="pano-rooms" role="group" aria-label="Choose a space"></div>
+      <p class="small pano-credit">360° photos: Hillyfield Productions, December 2026 · People, names and notices blurred for privacy · Viewer: Pannellum (MIT licence)</p>
     </div>
     <p id="panoNote" class="pano-note" aria-live="polite">The street outside. The clinic is the white and blue building ahead.</p>
   </div>
@@ -128,7 +137,7 @@
 
 <section class="how" id="how">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head center">
       <p class="eyebrow">How it works</p>
       <h2>Seven steps, done with the venue, not to it.</h2>
     </header>
@@ -165,7 +174,7 @@
 
 <section class="visitors" id="visitors">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head center">
       <p class="eyebrow">For visitors</p>
       <h2>Prepared, not surprised.</h2>
     </header>
@@ -213,46 +222,6 @@
 </footer>
 <link rel="stylesheet" href="vendor/pannellum.css">
 <script src="vendor/pannellum.js" defer></script>
-<script>
-(() => {
-  const img = id => 'https://static.wixstatic.com/media/' + id + '/v1/fit/w_4096,h_2048,q_85/pano.jpg';
-  const notes = {
-    outside: 'The street outside. The clinic is the white and blue building ahead.',
-    entrance: 'The front of the building. The glass doors lead into the lobby; there is level paving to the door.',
-    lobby: 'Inside the lobby: the lift is straight ahead, the stairs are on the left and the pharmacy door is beside the lift.'
-  };
-  const link = (pitch, yaw, sceneId, text) => ({pitch, yaw, type: 'scene', sceneId, text, cssClass: 'pf-hot pf-go'});
-  const info = (pitch, yaw, text) => ({pitch, yaw, type: 'info', text, cssClass: 'pf-hot pf-info'});
-  const config = {
-    default: {firstScene: 'outside', sceneFadeDuration: 900, autoLoad: true, showControls: true, compass: false, keyboardZoom: true, hfov: 105, minHfov: 50, maxHfov: 120},
-    scenes: {
-      outside: {title: 'The street', panorama: img('b78ffe_4b522dc9a2af43daac9f83e9eaeb26ba~mv2.jpg'), yaw: -6, pitch: 2,
-        hotSpots: [link(-2, -6, 'entrance', 'Walk to the entrance')]},
-      entrance: {title: 'The entrance', panorama: img('b78ffe_5d26426cc4944bafb1ed6a5c28c72049~mv2.jpg'), yaw: 3, pitch: 0,
-        hotSpots: [link(-6, 3, 'lobby', 'Go in through the glass doors'), link(-8, -140, 'outside', 'Back to the street')]},
-      lobby: {title: 'The lobby', panorama: img('b78ffe_ca884bc2a00a4ea0844e1d77d67e097d~mv2.jpg'), yaw: -9, pitch: 0,
-        hotSpots: [info(-4, -9, 'Lift'), info(0, -102, 'Stairs, with handrail'), info(2, -36, 'Pharmacy'), link(-10, -170, 'entrance', 'Back to the entrance')]}
-    }
-  };
-  const start = document.getElementById('panoStart');
-  const chips = [...document.querySelectorAll('.pano-rooms .chip')];
-  const note = document.getElementById('panoNote');
-  let viewer = null;
-  const mark = id => { chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.scene === id))); note.textContent = notes[id]; };
-  const boot = scene => {
-    if (viewer) { viewer.loadScene(scene); return; }
-    if (!window.pannellum) { note.textContent = 'The 360° viewer is still loading. Please try again in a moment.'; return; }
-    config.default.firstScene = scene;
-    viewer = pannellum.viewer('pano', config);
-    viewer.on('scenechange', mark);
-    viewer.on('error', () => { note.textContent = 'The 360° photo could not load. Check your connection and try again.'; });
-    start.hidden = true;
-    mark(scene);
-    document.getElementById('pano').focus?.();
-  };
-  start.addEventListener('click', () => boot('outside'));
-  chips.forEach(c => c.addEventListener('click', () => boot(c.dataset.scene)));
-})();
-</script>
+<script src="tour.js" defer></script>
 </body>
 </html>

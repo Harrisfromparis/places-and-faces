@@ -3,7 +3,7 @@
 Minimal line drawings, one-point perspective, brand palette. Run: python3 tools/make-illustrations.py"""
 import os
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'landmarks')
-INK, MUTED, LINE, PAPER, PAPER2, CLAY, GOLD, WHITE = '#151719', '#5E5F5B', '#D9D4CA', '#F5F3EE', '#ECE8E0', '#B8502E', '#B08A3E', '#FFFFFF'
+INK, MUTED, LINE, PAPER, PAPER2, CLAY, GOLD, WHITE = '#121212', '#5B5B66', '#E3E3EA', '#F7F7FA', '#EEEEF3', '#FC5200', '#B08A3E', '#FFFFFF'
 
 # Room box: back wall corners and the frame it opens onto.
 F = dict(l=28, r=612, t=26, b=304)          # frame (near plane)
