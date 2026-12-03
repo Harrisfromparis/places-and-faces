@@ -73,7 +73,7 @@ nav a:hover{color:var(--accent)}
 
 /* hero: full-bleed street photo, white type, route stats */
 .hero{position:relative;color:#fff;background:var(--black);overflow:hidden;min-height:min(86vh,760px);display:flex;align-items:center}
-.hero::before{content:"";position:absolute;inset:0;background:url("https://static.wixstatic.com/media/b78ffe_2332951ddd6d4c9a940d315d1c67eed2~mv2.jpg/v1/fit/w_4096,h_2048,q_80/street.jpg") 48.3% 52%/auto 175% no-repeat;opacity:.9}
+.hero::before{content:"";position:absolute;inset:0;background:url("https://static.wixstatic.com/media/b78ffe_34de3aeec5024f68b03fe6e273a14ba6~mv2.jpg/v1/fit/w_4096,h_2048,q_80/front-door.jpg") 49% 47%/auto 165% no-repeat;opacity:.9}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.1) 100%)}
 .hero .wrap{position:relative;z-index:1;width:100%}
 .hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center;padding:clamp(4rem,9vw,7rem) 0}
