@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan your route — Places &amp; Faces</title>
+<meta name="description" content="Door-to-seat route planner. Choose where you are going, tell us what suits you, preview every step before you visit, then follow it on the day.">
+<meta name="theme-color" content="#F5F3EE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter+Tight:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./plan.css">
+<link rel="modulepreload" href="./src/plan-guide.mjs">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+<script>/* apply saved comfort settings before first paint (no flash, no layout shift) */
+try{var s=JSON.parse(localStorage.getItem('pf-settings')||'{}'),h=document.documentElement;h.dataset.text=s.text||'0';h.dataset.theme=s.theme||'standard';if(s.reduceMotion||s.theme==='calm'||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('reduce-motion')}catch(e){}</script>
+<script type="module" src="./src/plan.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the route planner</a>
+
+<header class="topbar">
+  <a class="brand" href="/index.html" aria-label="Places &amp; Faces — home">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V18a12 12 0 0 1 24 0v18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="4.5" fill="#B8502E"/></svg>
+    <span class="wordmark">Places <em>&amp;</em> Faces</span>
+  </a>
+  <span class="topbar-rule" aria-hidden="true"></span>
+  <span class="topbar-venue" id="topVenue">Harbour GP Practice</span>
+  <nav class="stages" aria-label="Your progress">
+    <ol>
+      <li><button type="button" data-stage="plan" aria-current="step"><span class="stage-n">1</span>Plan</button></li>
+      <li aria-hidden="true" class="stage-arrow">→</li>
+      <li><button type="button" data-stage="preview"><span class="stage-n">2</span>Preview</button></li>
+      <li aria-hidden="true" class="stage-arrow">→</li>
+      <li><button type="button" data-stage="go"><span class="stage-n">3</span>Go</button></li>
+    </ol>
+  </nav>
+  <button type="button" class="btn-ghost comfort-btn" id="comfortBtn" aria-haspopup="dialog" aria-controls="comfort">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    <span>Comfort</span>
+  </button>
+</header>
+
+<div class="app" id="app">
+  <div class="panel" id="panel">
+    <div class="sheet-grip">
+      <button type="button" class="sheet-handle" id="sheetHandle" aria-expanded="false" aria-controls="panelScroll">
+        <span class="sheet-bar" aria-hidden="true"></span><span class="sr-only" id="sheetLabel">Show more of the planner</span>
+      </button>
+    </div>
+    <div class="panel-scroll" id="panelScroll">
+    <main id="main" tabindex="-1">
+
+      <!-- 1 · PLAN -->
+      <section class="stage" id="stagePlan" aria-labelledby="hPlan">
+        <div class="intro">
+          <p class="eyebrow">Door-to-seat route planner</p>
+          <h1 id="hPlan">Know the way <em>before</em> you arrive.</h1>
+          <p class="tagline">Change the environment, not the person.</p>
+        </div>
+
+        <article class="card venue" aria-labelledby="venueName">
+          <div class="venue-top">
+            <div>
+              <h2 class="venue-name" id="venueName">Harbour GP Practice</h2>
+              <p class="venue-addr" id="venueAddr">Waterford</p>
+            </div>
+            <span class="tag" id="venueTag">Illustrative venue — not surveyed</span>
+          </div>
+          <p class="venue-start" id="venueStart"></p>
+          <p class="venue-source" id="venueSource" hidden></p>
+        </article>
+
+        <section class="block" aria-labelledby="hDest">
+          <h2 class="block-h" id="hDest">Where are you going?</h2>
+          <div class="search" id="search">
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <input id="destInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destList" autocomplete="off" spellcheck="false" placeholder="Search rooms, seats, reception…" aria-describedby="destHint">
+            <button type="button" class="search-clear" id="destClear" aria-label="Clear search" hidden>×</button>
+            <ul id="destList" role="listbox" aria-label="Places in this venue" hidden></ul>
+          </div>
+          <p class="sr-only" id="destHint">Type to filter. Use the up and down arrows to move through results and Enter to choose.</p>
+          <div class="chips cats" id="cats" role="group" aria-label="Browse by type"></div>
+          <div class="dest-now" id="destNow" aria-live="off"></div>
+        </section>
+
+        <section class="block" aria-labelledby="hNeeds">
+          <div class="block-row">
+            <h2 class="block-h" id="hNeeds">What suits you</h2>
+            <label class="switch small"><input type="checkbox" id="remember"><span class="switch-ui" aria-hidden="true"></span><span>Remember on this device</span></label>
+          </div>
+          <p class="hint">Choose any. Your route updates straight away.</p>
+          <div class="needs" id="needs" role="group" aria-label="Route needs"></div>
+          <p class="need-note" id="needNote" hidden></p>
+          <fieldset class="seg pace" id="pace">
+            <legend>Pace</legend>
+            <label><input type="radio" name="pace" value="walk" checked><span>Walking</span></label>
+            <label><input type="radio" name="pace" value="steady"><span>Steadier or wheelchair</span></label>
+          </fieldset>
+        </section>
+
+        <div id="conflict" class="card conflict" role="alert" hidden></div>
+
+        <section class="card journey" id="journey" aria-labelledby="hJourney">
+          <p class="eyebrow">Your route</p>
+          <h2 class="journey-h" id="hJourney">—</h2>
+          <dl class="stats">
+            <div><dt>Distance</dt><dd id="statDist">—</dd></div>
+            <div><dt>Time</dt><dd id="statTime">—</dd></div>
+            <div><dt>Floors</dt><dd id="statFloors">—</dd></div>
+          </dl>
+          <p class="journey-note" id="journeyNote"></p>
+          <div class="actions">
+            <button type="button" class="btn" id="btnPreview">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Preview before you visit</button>
+            <button type="button" class="btn btn-quiet" id="btnGo">Go</button>
+          </div>
+          <a class="look360" href="index.html#look-around">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18M3.5 12h17" opacity=".5"/></svg>
+            <span><strong>Look around in 360°</strong><small>See a real clinic’s street, entrance and lobby. Photos: Hillyfield Productions.</small></span>
+          </a>
+        </section>
+
+        <section class="block" aria-labelledby="hExpect">
+          <h2 class="block-h" id="hExpect">What to expect</h2>
+          <ul class="expect" id="expect"></ul>
+        </section>
+
+        <section class="block" aria-labelledby="hSteps">
+          <div class="block-row"><h2 class="block-h" id="hSteps">Step by step</h2><span class="legend-mini" aria-hidden="true"><i class="lm-n"></i>Sound <i class="lm-l"></i>Light <i class="lm-c"></i>Busy</span></div>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+      </section>
+
+      <!-- 2 · PREVIEW -->
+      <section class="stage preview" id="stagePreview" aria-labelledby="hPreview" hidden>
+        <div class="pv-top">
+          <button type="button" class="btn-ghost" id="pvClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to plan</button>
+          <p class="pv-count" id="pvCount" aria-live="off">Step 1 of 6</p>
+        </div>
+        <h2 class="sr-only" id="hPreview">Preview before you visit</h2>
+        <figure class="pv-figure">
+          <img id="pvImg" alt="" width="640" height="360" decoding="async">
+          <figcaption class="sr-only" id="pvCap"></figcaption>
+        </figure>
+        <div class="pv-body" aria-live="polite" aria-atomic="true" id="pvLive">
+          <p class="pv-where" id="pvWhere"></p>
+          <p class="pv-title" id="pvTitle"></p>
+          <p class="pv-detail" id="pvDetail"></p>
+          <div class="pv-sense" id="pvSense"></div>
+        </div>
+        <button type="button" class="btn btn-quiet pv-tour" id="pvTour" hidden>Open 360° view<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+        <div class="pv-dots" id="pvDots" role="group" aria-label="Go to step"></div>
+        <div class="pv-controls">
+          <button type="button" class="round" id="pvPrev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="btn pv-play" id="pvPlay" aria-pressed="false"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Play</span></button>
+          <button type="button" class="round" id="pvNext" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="pv-options">
+          <label class="select"><span>Speed</span>
+            <select id="pvSpeed"><option value="9000">Slow</option><option value="6000" selected>Steady</option><option value="3500">Quick</option></select></label>
+          <label class="switch"><input type="checkbox" id="pvSpeak"><span class="switch-ui" aria-hidden="true"></span><span>Read aloud</span></label>
+        </div>
+        <p class="pv-keys">Keys: ← → to move, Space to play or pause, Esc to close.</p>
+        <a class="look360 slim" href="index.html#look-around"><span><strong>Look around in 360°</strong><small>See a real clinic’s street, entrance and lobby. Photos: Hillyfield Productions.</small></span></a>
+      </section>
+
+      <!-- 3 · GO -->
+      <section class="stage go" id="stageGo" aria-labelledby="hGo" hidden>
+        <div class="pv-top">
+          <button type="button" class="btn-ghost" id="goClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to plan</button>
+          <span class="chip-conf" id="goConf" data-level="none">Location off</span>
+        </div>
+        <h2 class="go-h" id="hGo">On the day</h2>
+
+        <div id="goOutdoor">
+          <div class="card go-card" id="goStart">
+            <p class="eyebrow">1 · Getting to the entrance</p>
+            <p class="go-lead">Start from where you are, or skip straight to the indoor guide when you reach the door.</p>
+            <div class="actions col">
+              <button type="button" class="btn" id="goLocate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Start from where I am</button>
+              <button type="button" class="btn btn-quiet" id="goAtDoor">I’m at the entrance</button>
+            </div>
+          </div>
+
+          <div class="card go-card explain" id="goAsk" hidden>
+            <p class="eyebrow">Before we ask your browser</p>
+            <h3>Use your location?</h3>
+            <ul class="ticks">
+              <li>It shows you on the map and tells you when you reach the entrance.</li>
+              <li>It stays on this device. Places &amp; Faces does not store or share it.</li>
+              <li>You can stop at any time, and the guide still works without it.</li>
+            </ul>
+            <div class="actions"><button type="button" class="btn" id="goAskYes">Continue</button><button type="button" class="btn btn-quiet" id="goAskNo">Not now</button></div>
+          </div>
+
+          <div class="card go-card help" id="goDenied" hidden>
+            <h3>Location is turned off for this site</h3>
+            <p>That’s fine — you can still use “I’m at the entrance”. To turn location on later:</p>
+            <details><summary>iPhone or iPad</summary><p>Settings → Privacy &amp; Security → Location Services → Safari Websites (or your browser) → “While Using the App”. Then reload this page.</p></details>
+            <details><summary>Android</summary><p>In Chrome, tap the icon to the left of the address → Permissions → Location → Allow. Also check Settings → Location is on.</p></details>
+            <details><summary>Computer</summary><p>Click the icon to the left of the address bar → Site settings → Location → Allow, then reload.</p></details>
+          </div>
+
+          <div class="card go-card" id="goRouteAsk" hidden>
+            <p class="eyebrow">Walking route</p>
+            <h3>Draw a route to the door?</h3>
+            <p>To do this we send your approximate location and the entrance location to <strong>Valhalla</strong>, a free public routing service run by FOSSGIS e.V. Nothing else is sent.</p>
+            <div class="actions"><button type="button" class="btn" id="goRouteYes">Get walking route</button><button type="button" class="btn btn-quiet" id="goRouteNo">Just show direction</button></div>
+          </div>
+
+          <div class="card go-card" id="goOut" hidden>
+            <div class="go-out-head"><div><p class="eyebrow">To the entrance</p><p class="go-big" id="goDist">—</p></div><p class="go-eta" id="goEta"></p></div>
+            <p class="warn" id="goWarn" hidden></p>
+            <ol class="go-steps" id="goSteps"></ol>
+            <div class="actions"><button type="button" class="btn btn-quiet" id="goAtDoor2">I’m at the entrance</button></div>
+          </div>
+
+          <div class="card arrive" id="goArrive" hidden role="alert">
+            <h3>You’ve arrived</h3>
+            <p>You’re at the entrance. Switch to the indoor guide?</p>
+            <button type="button" class="btn" id="goArriveYes">Start indoor guide</button>
+          </div>
+        </div>
+
+        <div id="goIndoor" hidden>
+          <div class="card go-now">
+            <p class="eyebrow" id="goStepCount">Step 1 of 5</p>
+            <figure class="go-fig"><img id="goImg" alt="" width="640" height="360"></figure>
+            <p class="go-title" id="goTitle" aria-live="assertive"></p>
+            <p class="go-detail" id="goDetail"></p>
+            <p class="go-pdr" id="goPdr" hidden></p>
+            <button type="button" class="btn btn-here" id="goHere">I’m here</button>
+            <button type="button" class="btn-ghost" id="goBack">Back one step</button>
+          </div>
+          <div class="go-toggles">
+            <label class="switch"><input type="checkbox" id="goMotion"><span class="switch-ui" aria-hidden="true"></span><span>Count my steps <small>uses motion sensors</small></span></label>
+            <label class="switch"><input type="checkbox" id="goSpeak"><span class="switch-ui" aria-hidden="true"></span><span>Speak each step</span></label>
+            <label class="switch"><input type="checkbox" id="goVibe"><span class="switch-ui" aria-hidden="true"></span><span>Vibrate on each step</span></label>
+          </div>
+        </div>
+
+        <div class="card done" id="goDone" hidden>
+          <h3>You’re there.</h3>
+          <p id="goDoneText"></p>
+          <button type="button" class="btn btn-quiet" id="goRestart">Back to plan</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p><strong>Illustrative venue, not surveyed.</strong> Not for emergency or evacuation guidance.</p>
+      <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · tiles <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · routes <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener">Valhalla</a></p>
+      <p class="foot-links"><a href="/index.html">Places &amp; Faces home</a><a href="/studio.html">For venues: open the studio</a><a href="./vendor/LICENSES.txt">Licences</a></p>
+    </footer>
+    </div>
+  </div>
+
+  <section class="canvas" id="canvas" aria-label="Map and floor plan">
+    <div class="viewbar" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="tabPlan" aria-selected="true" aria-controls="viewPlan" data-view="plan">Floor plan</button>
+      <button type="button" role="tab" id="tab3d" aria-selected="false" aria-controls="view3d" data-view="3d" tabindex="-1">3D</button>
+      <button type="button" role="tab" id="tabMap" aria-selected="false" aria-controls="viewMap" data-view="map" tabindex="-1">Street</button>
+    </div>
+    <div class="floorbar" id="floorbar" role="group" aria-label="Choose floor"></div>
+    <div class="view" id="viewPlan" role="tabpanel" aria-labelledby="tabPlan"></div>
+    <div class="view" id="view3d" role="tabpanel" aria-labelledby="tab3d" hidden></div>
+    <div class="view" id="viewMap" role="tabpanel" aria-labelledby="tabMap" hidden></div>
+    <div class="view-msg" id="viewMsg" hidden></div>
+    <div class="tools" id="tools" role="group" aria-label="View controls"></div>
+    <div class="legend" id="legend" aria-hidden="true">
+      <span><i class="lg-route"></i>Your route</span><span><i class="lg-check"></i>Checkpoint</span><span><i class="lg-pin"></i>Destination</span>
+    </div>
+  </section>
+</div>
+
+<div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+
+<dialog class="comfort" id="comfort" aria-labelledby="hComfort">
+  <form method="dialog">
+    <div class="comfort-head"><h2 id="hComfort">Comfort settings</h2><button class="round" value="close" aria-label="Close comfort settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <fieldset class="seg"><legend>Text size</legend>
+      <label><input type="radio" name="text" value="0"><span>A</span></label>
+      <label><input type="radio" name="text" value="1"><span class="t1">A+</span></label>
+      <label><input type="radio" name="text" value="2"><span class="t2">A++</span></label>
+    </fieldset>
+    <fieldset class="seg"><legend>Look</legend>
+      <label><input type="radio" name="theme" value="standard"><span>Standard</span></label>
+      <label><input type="radio" name="theme" value="contrast"><span>High contrast</span></label>
+      <label><input type="radio" name="theme" value="calm"><span>Calm</span></label>
+    </fieldset>
+    <p class="hint" id="calmHint">Calm uses softer colours and no movement.</p>
+    <label class="switch"><input type="checkbox" name="reduceMotion"><span class="switch-ui" aria-hidden="true"></span><span>Reduce motion</span></label>
+    <label class="switch"><input type="checkbox" name="speak"><span class="switch-ui" aria-hidden="true"></span><span>Read steps aloud by default</span></label>
+    <label class="switch"><input type="checkbox" name="vibrate"><span class="switch-ui" aria-hidden="true"></span><span>Vibrate on each step (phones)</span></label>
+    <p class="hint">Saved on this device only.</p>
+  </form>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venue studio — Places &amp; Faces</title>
+<meta name="description" content="Places & Faces venue studio: map your building, set routes and sensory information, publish guides and print QR checkpoints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="studio.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body>
+<a class="skip" href="#journey">Skip to the map</a>
+<header class="topbar">
+  <a class="mark" href="index.html" aria-label="Places and Faces, home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V18a12 12 0 0 1 24 0v18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="4.5" fill="#B8502E"/></svg>
+    <span>Places <em>&amp;</em> Faces</span>
+  </a>
+  <span class="crumb">Venue studio</span>
+  <nav class="top-links" aria-label="Studio">
+    <a href="plan.html">Visitor planner</a>
+    <a href="index.html#contact">Help</a>
+  </nav>
+</header>
+
+<main class="studio">
+<aside>
+  <p class="eyebrow">Venue studio</p>
+  <h1>Map your building, <em>then publish.</em></h1>
+  <p id="building" class="muted"></p>
+  <details open><summary>1. Outside the building</summary>
+    <p class="muted">Location stays on this device unless you ask for an outdoor route, which sends coordinates to the public Valhalla router.</p>
+    <button id="gps">Use my location</button><button id="stop" class="secondary">Stop tracking</button>
+    <p id="location" role="status">Location is off.</p>
+    <label>Outdoor travel mode<select id="travel"><option value="pedestrian">Walking</option><option value="wheelchair">Wheelchair preferences (unverified)</option></select></label>
+    <button id="outdoor">Get outdoor route</button><button id="arrive" class="secondary">I'm at the entrance</button>
+    <p id="geoStatus" role="status"></p>
+  </details>
+  <details open><summary>2. Inside the building</summary>
+    <label>Starting checkpoint<select id="start"></select></label>
+    <label>Search destination<input id="search" placeholder="Room, reception, seat…"></label>
+    <label>Destination<select id="end"></select></label>
+    <label>Routing method<select id="algorithm"><option value="astar">A*</option><option value="dijkstra">Dijkstra</option></select></label>
+    <fieldset><legend>Route preferences</legend><div id="prefs"></div><label>Minimum passage width (cm)<input id="width" type="number" min="0" value="0"></label></fieldset>
+    <button id="plan">Calculate indoor route</button><button id="sensors" class="secondary">Use motion and compass</button>
+    <p id="pdrStatus" role="status">Confirm your location · motion off</p>
+    <label>Confirm checkpoint (or scan its QR code)<select id="anchor"></select></label>
+    <button id="confirmAnchor" class="secondary">Confirm this checkpoint</button>
+  </details>
+  <details><summary>3. Display and guidance</summary>
+    <label>Theme<select id="theme"><option>Standard</option><option>Sensory</option><option>Contrast</option><option>Mono</option></select></label>
+    <label><input id="voice" type="checkbox"> Spoken instructions</label>
+    <label><input id="vibrate" type="checkbox"> Vibration at each checkpoint</label>
+    <label><input id="reduced" type="checkbox"> Reduce movement</label>
+  </details>
+</aside>
+
+<section id="journey">
+  <div class="toolbar">
+    <h2>Journey map</h2>
+    <label>View<select id="view"><option value="2d">Floor plan</option><option value="outdoor">Street map</option><option value="3d">3D building</option><option value="photo">Landmarks</option></select></label>
+    <label>Floor<select id="floor"></select></label>
+  </div>
+  <div id="threeControls" hidden><label><input type="checkbox" id="isolate"> Show one floor only</label><button data-camera="left" class="secondary">Rotate left</button><button data-camera="right" class="secondary">Rotate right</button><button data-camera="in" class="secondary">Zoom in</button><button data-camera="out" class="secondary">Zoom out</button></div>
+  <div id="map" class="map" aria-label="Indoor map"></div>
+  <div id="outmap" class="map" hidden aria-label="Street map"></div>
+  <p id="mapStatus" role="status" class="muted"></p>
+  <p class="muted small">Illustrative GP practice, not surveyed. Confirm your location; not for emergency or evacuation guidance. Street map © OpenStreetMap contributors · OpenFreeMap · routes by Valhalla (OSM).</p>
+  <div id="outSteps"></div>
+  <div id="result" role="status" aria-live="polite"></div>
+  <div id="landmark"></div>
+  <ol id="steps"></ol>
+  <div class="btnrow"><button id="next" disabled>Confirm next checkpoint</button><button id="prev" class="secondary">Previous step</button><button id="preview" class="secondary">Preview before you visit</button><button id="play" class="secondary">Play route preview</button><button id="stopPreview" class="secondary">Stop preview</button></div>
+  <p id="previewStatus" role="status"></p>
+
+  <details id="editor" open><summary>Building editor &amp; publishing</summary>
+    <p class="muted">Drafts and published versions are kept in this browser. Export JSON to move a building to another device.</p>
+    <label>Building name<input id="buildingName"></label><button id="rename">Save name</button>
+    <label>Import building JSON<input id="import" type="file" accept=".json"></label>
+    <label>Floor plan file (current floor)<input id="image" type="file" accept=".png,.jpg,.jpeg,.svg,.pdf,.webp"></label>
+    <label>PDF page<input id="pdfPage" type="number" min="1" value="1"></label>
+    <p class="muted small">DWG drawings: export to PDF or SVG from your CAD software first, then import here. The plan sits behind the map as a guide; doors and paths are placed by hand.</p>
+    <details><summary>Three-point georeferencing</summary>
+      <p class="muted small">Enter three non-collinear points: drawing coordinates (600 × 420) and their latitude/longitude. Choose a point below and click the street map to fill it, or type surveyed values.</p>
+      <div id="controlPoints"></div>
+      <label>Map click fills<select id="pointTarget"><option value="">Nothing</option><option value="0">Point 1</option><option value="1">Point 2</option><option value="2">Point 3</option></select></label>
+      <button id="geoMap" class="secondary">Open street map</button><button id="georef">Align current floor</button>
+      <p id="georefStatus" role="status"></p>
+    </details>
+    <h3>Checkpoints</h3>
+    <label>New checkpoint name<input id="nodeName"></label>
+    <div class="pair"><label>Drawing X<input id="nodeX" type="number" min="0" max="600" value="300"></label><label>Drawing Y<input id="nodeY" type="number" min="0" max="420" value="200"></label></div>
+    <button id="addNode">Add checkpoint at X/Y</button><button id="placeNode" class="secondary">Place on the plan</button>
+    <label>Checkpoint to edit<select id="nodeEdit"></select></label>
+    <label>Landmark description<input id="landmarkText"></label>
+    <label>Landmark photograph<input id="photoFile" type="file" accept=".png,.jpg,.jpeg,.webp"></label>
+    <label>360° tour link (https)<input id="tourUrl" type="url"></label>
+    <button id="saveLandmark">Save landmark</button>
+    <h3>Rooms and floors</h3>
+    <label>Room name<input id="roomName"></label>
+    <div class="pair"><label>Room X<input id="roomX" type="number" value="20"></label><label>Room Y<input id="roomY" type="number" value="20"></label></div>
+    <div class="pair"><label>Width<input id="roomW" type="number" min="1" value="100"></label><label>Depth<input id="roomH" type="number" min="1" value="80"></label></div>
+    <button id="addRoom">Add room</button>
+    <label>New floor name<input id="floorName"></label><button id="addFloor">Add floor</button>
+    <h3>Connections</h3>
+    <div class="pair"><label>From<select id="edgeA"></select></label><label>To<select id="edgeB"></select></label></div>
+    <label>Distance in metres<input id="metres" type="number" min="0.1" value="10"></label>
+    <label>Connection type<select id="kind"><option>corridor</option><option>door</option><option>lift</option><option>stairs</option><option>ramp</option><option>escalator</option></select></label>
+    <label>Area<input id="edgeArea" value="corridor"></label>
+    <label>Passage width (cm)<input id="edgeWidth" type="number" min="0" value="120"></label>
+    <label><input id="edgeStepFree" type="checkbox"> Verified step-free</label>
+    <button id="addEdge">Add connection</button>
+    <label>Connection to close or reopen<select id="edgeSelect"></select></label><button id="closure" class="secondary">Close / reopen</button>
+    <details><summary>Crowd levels (staff updates)</summary>
+      <label>Area<select id="area"></select></label>
+      <label>Crowd level<select id="crowd"><option value="0">0 · empty</option><option value="1">1 · quiet</option><option value="2">2 · light</option><option value="3">3 · moderate</option><option value="4">4 · busy</option><option value="5">5 · very busy</option></select></label>
+      <button id="occupancy">Record update</button>
+      <p id="occupancyStatus" role="status"></p>
+      <ul id="occupancyList"></ul>
+    </details>
+    <div class="btnrow"><button id="saveDraft">Save draft</button><button id="publish">Publish</button><button id="published" class="secondary">Preview published version</button><button id="draft" class="secondary">Back to draft</button><button id="export" class="secondary">Export JSON</button><button id="reset" class="secondary">Reset demo</button></div>
+    <p id="editStatus" role="status"></p>
+    <details><summary>QR checkpoints</summary>
+      <p class="muted small">Each code opens the visitor planner at that checkpoint. Publish the building first.</p>
+      <label>Visitor planner address<input id="qrBase" type="url"></label>
+      <button id="qr">Make printable QR sheet</button><button id="printQR" class="secondary">Print A4 sheet</button>
+      <div id="qrSheet"></div>
+      <p id="qrStatus" role="status"></p>
+    </details>
+  </details>
+  <details><summary>Directory integration</summary>
+    <label>Import CSV / JSON / GeoJSON directory<input id="directoryImport" type="file" accept=".csv,.json,.geojson"></label>
+    <label>API base address (optional)<input id="apiBase" type="url" placeholder="https://your-api.example"></label>
+    <button id="loadDirectory" class="secondary">Load from API</button>
+    <label>Place<select id="place"></select></label>
+    <button id="openPlace">Open building</button>
+    <p id="directoryStatus" role="status"></p>
+  </details>
+  <details><summary>Accessibility check</summary>
+    <button id="axe" class="secondary">Run axe-core check</button>
+    <pre id="axeResult" aria-live="polite"></pre>
+  </details>
+</section>
+</main>
+<footer class="foot">Places &amp; Faces venue studio · based on Places Navigation Ultimate v0.3 · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://valhalla.github.io/valhalla/">Valhalla</a> · <a href="ATTRIBUTION.md">Attribution</a></footer>
+<script type="module" src="src/studio.mjs"></script>
+</body>
+</html>

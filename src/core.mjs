@@ -1,0 +1,25 @@
+export function validate(b){
+if(!b||!Array.isArray(b.nodes)||!Array.isArray(b.edges)||!Array.isArray(b.floors)||!b.floors.length)throw Error('Missing floors, nodes or edges');
+const ids=new Set(), floors=new Set(b.floors.map(f=>f.id));if(floors.size!==b.floors.length)throw Error('Duplicate floor');
+for(const n of b.nodes){if(typeof n.id!=='string'||!n.id||ids.has(n.id)||!floors.has(n.floor)||!Number.isFinite(n.x)||!Number.isFinite(n.y)||typeof n.name!=='string')throw Error('Invalid node: '+n.id);ids.add(n.id)}
+for(const e of b.edges){if(!ids.has(e.a)||!ids.has(e.b)||e.a===e.b||!Number.isFinite(e.metres)||e.metres<=0)throw Error('Invalid edge');for(const k of ['noise','crowd','light'])if(e[k]!=null&&(!Number.isFinite(e[k])||e[k]<0||e[k]>5))throw Error('Invalid '+k)}return b;
+}
+export function crowdLevel(b,e,now=Date.now(),ttl=15*60*1000){const v=b.occupancy?.[e.area];if(!v||!Number.isFinite(v.level)||v.level<0||v.level>5||!Number.isFinite(v.at)||v.at>now||now-v.at>ttl)return null;return v.level}
+export function allowed(e,p){return !(e.closed||p.stepFree&&(e.stepFree!==true||['stairs','escalator'].includes(e.kind))||p.avoidLift&&e.kind==='lift'||p.avoidStairs&&e.kind==='stairs'||p.avoidEscalator&&e.kind==='escalator'||p.minWidth&&!(e.width>=p.minWidth)||p.maxGradient!=null&&!(e.gradient<=p.maxGradient))}
+export function route(b,start,end,p={},algorithm='dijkstra',now=Date.now()){
+validate(b);const nodes=new Map(b.nodes.map(n=>[n.id,n]));if(!nodes.has(start)||!nodes.has(end))return null;if(!['astar','dijkstra'].includes(algorithm))throw Error('Unknown algorithm');
+const adj=new Map(b.nodes.map(n=>[n.id,[]]));const xyz=n=>[n.x,n.y,b.floors.findIndex(f=>f.id===n.floor)*30];const euclid=(a,z)=>Math.hypot(...xyz(a).map((v,i)=>v-xyz(z)[i]));let scale=Infinity;
+for(const e of b.edges){if(!allowed(e,p))continue;let cost=e.metres;for(const [flag,key] of [['quiet','noise'],['uncrowded','crowd'],['dim','light']])if(p[flag])cost+=e.metres*(key==='crowd'?(crowdLevel(b,e,now)??5):(e[key]??5))/2;if(p.simple)cost+=4;if(p.familiar&&!e.familiar)cost+=e.metres*.5;if(p.covered&&!e.covered)cost+=e.metres;if(p.avoidAuto&&e.automaticDoor)cost+=20;if(p.rest&&!e.seating)cost+=e.metres*.2;const len=euclid(nodes.get(e.a),nodes.get(e.b));if(len>0)scale=Math.min(scale,cost/len);adj.get(e.a).push([e.b,e,cost]);if(!e.oneWay)adj.get(e.b).push([e.a,e,cost]);}
+const h=id=>algorithm==='astar'&&Number.isFinite(scale)?euclid(nodes.get(id),nodes.get(end))*scale:0;
+// Canonical tie break: cost then lexicographic full path; continue through equal-cost candidates.
+const EPS=1e-8, best=new Map([[start,{cost:0,path:[start],edges:[]}]]),queue=[{id:start,cost:0,path:[start],edges:[],f:h(start)}];let expanded=0;
+const key=x=>JSON.stringify(x.path);while(queue.length){queue.sort((a,z)=>a.f-z.f||a.cost-z.cost||key(a).localeCompare(key(z)));const u=queue.shift(),known=best.get(u.id);if(known!==u.record&& (u.cost!==known.cost||key(u)!==key(known)))continue;if(best.has(end)&&u.f>best.get(end).cost+EPS)break;expanded++;if(u.id===end)continue;for(const [v,e,c] of adj.get(u.id)){const n={id:v,cost:u.cost+c,path:[...u.path,v],edges:[...u.edges,e]};const old=best.get(v);if(!old||n.cost<old.cost-EPS||Math.abs(n.cost-old.cost)<=EPS&&key(n)<key(old)){best.set(v,n);queue.push({...n,f:n.cost+h(v),record:n})}}}
+const r=best.get(end);if(!r)return null;return {...r,algorithm,expanded,metres:r.edges.reduce((s,e)=>s+e.metres,0),unknown:r.edges.some(e=>e.noise==null||e.light==null||crowdLevel(b,e,now)==null)};
+}
+export function instructions(b,r){const ns=new Map(b.nodes.map(n=>[n.id,n]));return r.edges.map((e,i)=>{const a=ns.get(r.path[i]),n=ns.get(r.path[i+1]);return `${a.floor!==n.floor?'Take the '+e.kind+' to '+b.floors.find(f=>f.id===n.floor).name:e.kind==='ramp'?'Follow the ramp for '+Math.round(e.metres)+' m':'Follow the marked path for '+Math.round(e.metres)+' m'} to ${n.name}.`})}
+export function distance(a,b){const rad=Math.PI/180,dl=(b.lon-a.lon)*rad,dp=(b.lat-a.lat)*rad;const h=Math.sin(dp/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dl/2)**2;return 6371000*2*Math.asin(Math.min(1,Math.sqrt(h)))}
+export function bearing(a,b){const r=Math.PI/180,l=(b.lon-a.lon)*r,x=Math.sin(l)*Math.cos(b.lat*r),y=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos(l);return (Math.atan2(x,y)/r+360)%360}
+export function confidence(accuracy){return !Number.isFinite(accuracy)?'Unavailable':accuracy<=10?'Good outdoor estimate':accuracy<=30?'Reduced accuracy':'Poor accuracy'}
+export function nearestCheckpoint(b,p){if(!p||p.accuracy>10)return null;return b.nodes.filter(n=>Number.isFinite(n.lat)&&Number.isFinite(n.lon)).map(n=>({node:n,metres:distance(p,n)})).sort((a,b)=>a.metres-b.metres)[0]??null}
+export function entrance(b){return b.nodes.find(n=>n.id===b.entranceId)||b.nodes.find(n=>n.id==='entry')||b.nodes.find(n=>Number.isFinite(n.lat)&&Number.isFinite(n.lon))}
+export function nearEntrance(p,e,radius=30){return !!p&&!!e&&Number.isFinite(p.accuracy)&&p.accuracy<=25&&distance(p,e)<=radius}

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places &amp; Faces — Know the place before you go</title>
+<meta name="description" content="Places & Faces audits buildings for access and sensory conditions and turns what we find into route guides anyone can read before a visit. Universal design, from Waterford, Ireland.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="mark" href="#top" aria-label="Places and Faces, home">
+      <svg class="mark-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V18a12 12 0 0 1 24 0v18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="4.5" fill="var(--accent)"/></svg>
+      <span>Places <em>&amp;</em> Faces</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#standard">The standard</a></li>
+        <li><a href="plan.html">Plan a visit</a></li>
+        <li><a class="nav-cta" href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Universal design · Ireland</p>
+      <h1>Know the place<br><em>before</em> you go.</h1>
+      <p class="lede">We audit buildings for access and sensory conditions, then turn what we find into a clear route guide anyone can read before a visit.</p>
+      <div class="actions">
+        <a class="btn" href="plan.html">Plan a visit</a>
+        <a class="btn ghost" href="#contact">Bring us to your venue</a>
+      </div>
+    </div>
+    <figure class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 400 440">
+        <path class="arch" d="M70 420V200a130 130 0 0 1 260 0v220"/>
+        <path class="arch thin" d="M110 420V205a90 90 0 0 1 180 0v215"/>
+        <line class="floor" x1="20" y1="420" x2="380" y2="420"/>
+        <circle class="face" cx="200" cy="210" r="34"/>
+        <path class="route" d="M200 420 C200 360 200 300 200 244"/>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="motto">
+  <div class="wrap">
+    <p>Change the environment, <em>not the person.</em></p>
+  </div>
+</section>
+
+<section class="pair">
+  <div class="wrap pair-grid">
+    <article>
+      <span class="num">01</span>
+      <h2>Places</h2>
+      <p>The building is audited over a real day: noise, light, crowds, temperature, routes, doors, seating, quiet spaces. The venue agrees improvements and prepares supports before anyone arrives.</p>
+    </article>
+    <article>
+      <span class="num">02</span>
+      <h2>Faces</h2>
+      <p>The person visiting sees the route from the car park to the seat, what each space is like, and which supports are ready. They plan the visit their way, with nothing left to guess.</p>
+    </article>
+  </div>
+</section>
+
+<section class="planner-band" id="planner">
+  <div class="wrap planner-grid">
+    <div>
+      <p class="eyebrow light">The route planner</p>
+      <h2>From your front door <em>to your seat.</em></h2>
+      <p>Choose where you're going, tell it what matters to you (step-free, quieter, softer light, fewer crowds) and it plans the whole journey: the street outside, the entrance, the lift and the chair you'll sit in. Preview every step at home, then follow it on the day.</p>
+      <div class="actions">
+        <a class="btn light" href="plan.html">Open the planner</a>
+        <a class="btn ghost-light" href="studio.html">For venues: the studio</a>
+      </div>
+      <p class="small light-muted">Try it with our illustrative GP practice in Waterford.</p>
+    </div>
+    <ul class="feature-list">
+      <li><span>Street to door</span>Live location, walking or wheelchair directions to the entrance.</li>
+      <li><span>Door to seat</span>Floor plans, lifts and ramps, down to the numbered seat.</li>
+      <li><span>Your needs</span>Routes change to fit what you ask for, and say why.</li>
+      <li><span>Preview first</span>Step through the visit with pictures and read-aloud.</li>
+      <li><span>3D view</span>See the building in three dimensions, floor by floor.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="look" id="look-around">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">Look around in 360°</p>
+      <h2>Stand at the door <em>before</em> you arrive.</h2>
+      <p class="lede">Walk from the street to the entrance and into the lobby. Drag, swipe or use the arrow keys to look around, and choose the markers or the rooms below to move on.</p>
+    </header>
+    <div class="pano-shell">
+      <div id="pano" class="pano" role="region" aria-label="360 degree tour of a clinic: street, entrance and lobby"></div>
+      <button class="pano-start" type="button" id="panoStart">
+        <span class="tour-kind">Real clinic · 3 spaces</span>
+        <span class="tour-name">Start the 360° walk</span>
+        <span class="tour-go">Look around</span>
+      </button>
+    </div>
+    <div class="pano-bar">
+      <div class="pano-rooms" role="group" aria-label="Choose a space">
+        <button type="button" class="chip" data-scene="outside" aria-pressed="true">1. The street</button>
+        <button type="button" class="chip" data-scene="entrance" aria-pressed="false">2. The entrance</button>
+        <button type="button" class="chip" data-scene="lobby" aria-pressed="false">3. The lobby</button>
+      </div>
+      <p class="small pano-credit">360° photos: Hillyfield Productions, December 2026 · Viewer: Pannellum (MIT licence)</p>
+    </div>
+    <p id="panoNote" class="pano-note" aria-live="polite">The street outside. The clinic is the white and blue building ahead.</p>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>Seven steps, done with the venue, not to it.</h2>
+    </header>
+    <ol class="steps">
+      <li><h3>Invite</h3><p>We invite the premises to take part.</p></li>
+      <li><h3>Meet</h3><p>We agree together what to improve, for the people who visit and the people who work there.</p></li>
+      <li><h3>Audit</h3><p>We spend a day on site and judge how well it reflects a typical day.</p></li>
+      <li><h3>Report</h3><p>A clear report on sensory provision, route planning and general feedback.</p></li>
+      <li><h3>Guide</h3><p>The route guide is prepared from the revisions you agree.</p></li>
+      <li><h3>Publish</h3><p>Your guide goes live for visitors to read before they come.</p></li>
+      <li><h3>Revisit</h3><p>One month on, we return to measure use, improvements and what to address next.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="standard" id="standard">
+  <div class="wrap standard-grid">
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="92" class="ring"/>
+        <circle cx="100" cy="100" r="78" class="ring thin"/>
+        <path d="M70 140V98a30 30 0 0 1 60 0v42" class="seal-arch"/>
+        <circle cx="100" cy="100" r="8" class="seal-dot"/>
+      </svg>
+    </div>
+    <div>
+      <p class="eyebrow">The standard</p>
+      <h2>One award. Gold, or not yet.</h2>
+      <p>There are no bronze or silver levels. A venue earns the Places &amp; Faces mark only when it meets the highest standard for its sector, and it can say so with confidence.</p>
+      <p class="small">Guides record what we observed and are kept up to date by the venue alone. Conditions can change, and significant changes are published when they happen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="visitors" id="visitors">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">For visitors</p>
+      <h2>Prepared, not surprised.</h2>
+    </header>
+    <div class="cards">
+      <div class="card"><h3>See the route</h3><p>Step-by-step pictures from the door to reception, the waiting area and your seat.</p></div>
+      <div class="card"><h3>Hear it</h3><p>Every route can be read aloud, with an easy-read version.</p></div>
+      <div class="card"><h3>Know the space</h3><p>Where it gets loud or bright, when it is busy, and where the quiet room is.</p></div>
+      <div class="card"><h3>Ask ahead</h3><p>Request a quieter area, help on arrival, toilet access or a seat away from speakers.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="founding">
+  <div class="wrap founding-inner">
+    <div>
+      <p class="eyebrow light">Founding venues</p>
+      <h2>25% off for the first venue in each sector.</h2>
+      <p>GP practices, theatres, shops, schools, public services. Pricing follows the scale and design of your space, and everything is agreed together. Calls and meetings are held in the evening.</p>
+    </div>
+    <a class="btn light" href="#contact">Register interest</a>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap contact-grid">
+    <div>
+      <p class="eyebrow">Contact</p>
+      <h2>Tell us about your place.</h2>
+      <p>Write to us and we'll arrange an evening call.</p>
+    </div>
+    <div class="contact-card">
+      <a class="email" href="mailto:contactautismandme@gmail.com?subject=Places%20%26%20Faces%20enquiry">contactautismandme@gmail.com</a>
+      <p class="small">Based in Waterford. Working across all 32 counties.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <span>Places <em>&amp;</em> Faces</span>
+    <span class="small">A universal design service by Autism &amp; Me · Waterford, Ireland · © 2026 · <a href="plan.html">Route planner</a> · <a href="studio.html">Venue studio</a></span>
+  </div>
+</footer>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js" defer></script>
+<script>
+(() => {
+  const img = id => 'https://static.wixstatic.com/media/' + id + '/v1/fit/w_4096,h_2048,q_85/pano.jpg';
+  const notes = {
+    outside: 'The street outside. The clinic is the white and blue building ahead.',
+    entrance: 'The front of the building. The glass doors lead into the lobby; there is level paving to the door.',
+    lobby: 'Inside the lobby: the lift is straight ahead, the stairs are on the left and the pharmacy door is beside the lift.'
+  };
+  const link = (pitch, yaw, sceneId, text) => ({pitch, yaw, type: 'scene', sceneId, text, cssClass: 'pf-hot pf-go'});
+  const info = (pitch, yaw, text) => ({pitch, yaw, type: 'info', text, cssClass: 'pf-hot pf-info'});
+  const config = {
+    default: {firstScene: 'outside', sceneFadeDuration: 900, autoLoad: true, showControls: true, compass: false, keyboardZoom: true, hfov: 105, minHfov: 50, maxHfov: 120},
+    scenes: {
+      outside: {title: 'The street', panorama: img('b78ffe_4b522dc9a2af43daac9f83e9eaeb26ba~mv2.jpg'), yaw: -6, pitch: 2,
+        hotSpots: [link(-2, -6, 'entrance', 'Walk to the entrance')]},
+      entrance: {title: 'The entrance', panorama: img('b78ffe_5d26426cc4944bafb1ed6a5c28c72049~mv2.jpg'), yaw: 3, pitch: 0,
+        hotSpots: [link(-6, 3, 'lobby', 'Go in through the glass doors'), link(-8, -140, 'outside', 'Back to the street')]},
+      lobby: {title: 'The lobby', panorama: img('b78ffe_ca884bc2a00a4ea0844e1d77d67e097d~mv2.jpg'), yaw: -9, pitch: 0,
+        hotSpots: [info(-4, -9, 'Lift'), info(0, -102, 'Stairs, with handrail'), info(2, -36, 'Pharmacy'), link(-10, -170, 'entrance', 'Back to the entrance')]}
+    }
+  };
+  const start = document.getElementById('panoStart');
+  const chips = [...document.querySelectorAll('.pano-rooms .chip')];
+  const note = document.getElementById('panoNote');
+  let viewer = null;
+  const mark = id => { chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.scene === id))); note.textContent = notes[id]; };
+  const boot = scene => {
+    if (viewer) { viewer.loadScene(scene); return; }
+    if (!window.pannellum) { note.textContent = 'The 360° viewer is still loading. Please try again in a moment.'; return; }
+    config.default.firstScene = scene;
+    viewer = pannellum.viewer('pano', config);
+    viewer.on('scenechange', mark);
+    viewer.on('error', () => { note.textContent = 'The 360° photo could not load. Check your connection and try again.'; });
+    start.hidden = true;
+    mark(scene);
+    document.getElementById('pano').focus?.();
+  };
+  start.addEventListener('click', () => boot('outside'));
+  chips.forEach(c => c.addEventListener('click', () => boot(c.dataset.scene)));
+})();
+</script>
+</body>
+</html>
