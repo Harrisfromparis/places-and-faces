@@ -87,14 +87,14 @@ nav a[aria-current="page"]{color:var(--accent)}
 .irl-svg .region.selected{fill:var(--sel)!important;stroke:var(--label);stroke-width:2px}
 .irl-svg .region:focus{outline:none;stroke:var(--accent);stroke-width:3px}
 .irl-svg.has-selection .region:not(.selected){opacity:.55}
-.irl-svg .label{font-family:var(--sans);font-weight:700;font-size:calc(var(--k) * 8.6px);fill:var(--label);paint-order:stroke;stroke:var(--halo);stroke-width:calc(var(--k) * 2.6px);stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.irl-svg .label{font-family:var(--sans);font-weight:700;font-size:calc(var(--k) * 14px);fill:var(--label);paint-order:stroke;stroke:var(--halo);stroke-width:calc(var(--k) * 3.5px);stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 .irl-svg .ov{pointer-events:none;vector-effect:non-scaling-stroke}
 .irl-svg .ov-gaeltacht{fill:rgba(0,140,90,.45);stroke:#00704A;stroke-width:1.2px}
 .irl-svg .ov-dioceses{fill:none;stroke:#6B3FA0;stroke-width:2px;stroke-dasharray:6 4}
 .irl-svg .ov-nuts3{fill:none;stroke:var(--label);stroke-width:2.6px}
 .irl-svg .pin{cursor:pointer}
-.irl-svg .pin-halo{r:calc(var(--k) * 7px);fill:rgba(252,82,0,.25)}
-.irl-svg .pin-dot{r:calc(var(--k) * 4px);fill:var(--accent);stroke:#fff;stroke-width:calc(var(--k) * 1.4px)}
+.irl-svg .pin-halo{r:calc(var(--k) * 13px);fill:rgba(252,82,0,.25)}
+.irl-svg .pin-dot{r:calc(var(--k) * 7px);fill:var(--accent);stroke:#fff;stroke-width:calc(var(--k) * 2.5px)}
 .irl-svg .pin:focus{outline:none}.irl-svg .pin:focus .pin-halo{fill:rgba(252,82,0,.5)}
 .irl-svg .nodata-bg{fill:#F3F3F7}.irl-svg .nodata-line{stroke:#C9C9D3;stroke-width:1.2}
 .irl-tip{position:absolute;z-index:6;transform:translate(-50%,-100%);background:var(--black);color:#fff;font:600 .82rem var(--sans);padding:6px 10px;border-radius:4px;pointer-events:none;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}

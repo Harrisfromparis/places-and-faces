@@ -20,7 +20,7 @@ export class SvgEngine {
     this.view = projBounds(IRELAND); this.setView(this.view);
     this.paths = new Map(); this.kind = null;
   }
-  setView(v) { this.view = v; this.svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); this.svg.style.setProperty('--k', (v[2] / 500).toFixed(3)); }
+  setView(v) { this.view = v; this.svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); this.svg.style.setProperty('--k', (Math.max(v[2] / Math.max(1, this.box.clientWidth), v[3] / Math.max(1, this.box.clientHeight))).toFixed(4)); }
   fit(geoBounds, pad = .08) {
     const [x, y, w, h] = projBounds(geoBounds), r = this.box.clientWidth / Math.max(1, this.box.clientHeight);
     let W = w * (1 + pad * 2), H = h * (1 + pad * 2); if (W / H < r) W = H * r; else H = W / r;
