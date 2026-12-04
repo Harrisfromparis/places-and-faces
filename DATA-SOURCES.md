@@ -17,7 +17,7 @@ Notes
 - Northern Ireland's Census 2021 is published by Local Government District, not by traditional county, so the six NI counties show no county population.
 - Northern Ireland town populations are not included yet.
 - Eircode search needs a licensed Eircode dataset and is not included.
-- The 360° walk photos are © Hillyfield Productions, used with permission; people, names, screens and notices are blurred.
+- The 360° walk photos are by Hillyfield Productions; people, names, screens and notices are blurred. Owner and venue consent should be confirmed before wider publication.
 - Homepage photo: [Reginald's Tower, Waterford](https://commons.wikimedia.org/wiki/File:Reginald%27s_Tower,_The_Quay,_Waterford_City,_Ireland.JPG) by Vadrefjord, CC BY-SA 4.0.
 
 The code in this repository is MIT. Data files keep their own licences.
