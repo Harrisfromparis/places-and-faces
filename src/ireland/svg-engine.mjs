@@ -10,11 +10,11 @@ export class SvgEngine {
     this.box = box; this.onSelect = onSelect; this.onHover = onHover; this.reduce = reduceMotion;
     this.svg = el('svg', {class: 'irl-svg', role: 'group', 'aria-label': 'Map of Ireland'});
     this.gRegions = el('g', {class: 'regions'}); this.gOverlay = el('g', {class: 'overlay'});
-    this.gLabels = el('g', {class: 'labels', 'aria-hidden': 'true'}); this.gPins = el('g', {class: 'pins'});
+    this.gLabels = el('g', {class: 'labels', 'aria-hidden': 'true'}); this.gPins = el('g', {class: 'pins'}); this.gList = el('g', {class: 'listings'});
     const defs = el('defs'), pat = el('pattern', {id: 'irl-nodata', width: '4', height: '4', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'});
     pat.append(el('rect', {width: '4', height: '4', class: 'nodata-bg'}), el('line', {x1: '0', y1: '0', x2: '0', y2: '4', class: 'nodata-line'}));
     defs.append(pat);
-    this.svg.append(defs, this.gRegions, this.gOverlay, this.gLabels, this.gPins);
+    this.svg.append(defs, this.gRegions, this.gOverlay, this.gLabels, this.gList, this.gPins);
     this.tip = document.createElement('div'); this.tip.className = 'irl-tip'; this.tip.hidden = true; this.tip.setAttribute('role', 'tooltip');
     box.append(this.svg, this.tip);
     this.view = projBounds(IRELAND); this.setView(this.view);
@@ -80,6 +80,23 @@ export class SvgEngine {
       g.addEventListener('pointerenter', e => this.showTip(pl.name, e)); g.addEventListener('pointerleave', () => { this.tip.hidden = true; });
       this.gPins.append(g);
     }
+  }
+  /** Every listing in the chosen sector: a small dot with a ping ring that pulses three times. Mouse targets only; the panel list is the keyboard route. */
+  listings(items, onClick, still) {
+    this.gList.replaceChildren(); this.gList.classList.toggle('still', !!still);
+    items.forEach((pl, i) => {
+      const [x, y] = project([pl.lon, pl.lat]), g = el('g', {class: 'ls', transform: `translate(${x.toFixed(2)} ${y.toFixed(2)})`, 'data-i': i});
+      g.append(el('circle', {class: 'ls-ping'}), el('circle', {class: 'ls-dot'}));
+      g.addEventListener('click', () => onClick(pl));
+      g.addEventListener('pointerenter', e => this.showTip(pl.name, e)); g.addEventListener('pointerleave', () => { this.tip.hidden = true; });
+      this.gList.append(g);
+    });
+  }
+  ping(i, still) {
+    this.gList.querySelectorAll('.ls.on').forEach(g => g.classList.remove('on'));
+    const g = this.gList.querySelector(`.ls[data-i="${i}"]`); if (!g) return;
+    this.gList.classList.toggle('still', !!still);
+    this.gList.append(g); if (!still) { void g.getBBox(); } g.classList.add('on');
   }
   labels(on, textFor) { this.gLabels.style.display = on ? '' : 'none'; if (textFor) for (const t of this.gLabels.children) t.textContent = textFor(t.dataset.id); }
   showTip(text, e, anchor) { this.tip.textContent = text; this.tip.hidden = false; if (e) this.moveTip(e); else if (anchor) { const r = anchor.getBoundingClientRect(), b = this.box.getBoundingClientRect(); this.place(r.left + r.width / 2 - b.left, r.top - b.top); } }

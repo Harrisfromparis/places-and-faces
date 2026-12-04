@@ -9,6 +9,16 @@ const ACCENT = '#FC5200';
 const ORDER = ['Leinster', 'Munster', 'Connacht', 'Ulster'];
 const MODES = ['counties', 'provinces', 'stats', 'culture', 'street', 'guides'];
 const CATS = {healthcare: 'Healthcare', education: 'Education', shopping: 'Shopping', accommodation: 'Accommodation', leisure: 'Leisure and culture', public: 'Public services'};
+// Every listing in a sector comes from the all-island directory (public fields only), hosted on Cloudflare R2.
+const DIR = 'https://pub-c4e17749e9714e4aa921bbe22f8936f0.r2.dev/directory';
+const SECTOR_RX = {
+  healthcare: /GP|medical|hospital|clinic|pharmac|dentist|optician|therap|care &|disability|health/i,
+  education: /school|educat|librar|college|universit|childcare|early years/i,
+  shopping: /shop|retail|beauty|personal care/i,
+  accommodation: /hotel|accommodation|hostel|b&b/i,
+  leisure: /theatre|arts|culture|sport|fitness|park|beach|outdoor|restaurant|caf|\bpubs?\b|\bbars?\b/i,
+  public: /government|garda|emergency|worship|communit|charit|bank|credit union|court|justice|post office|council|public|social|politic|constituency/i
+};
 const ACCESS = {stepFree: 'Step-free access', quietWaiting: 'Quiet waiting area', accessibleToilet: 'Accessible toilet', sensoryInfo: 'Sensory information', visualGuide: 'Visual route guide', tour360: '360° preview'};
 const PGA = {Leinster: 'Laighin', Munster: 'An Mhumhain', Connacht: 'Connachta', Ulster: 'Ulaidh'};
 const $ = id => document.getElementById(id);
@@ -21,7 +31,7 @@ const site = p => /^[a-z]+:/i.test(p) ? p : new URL(p, location.origin + locatio
 const S = {
   mode: 'counties', county: null, province: null, hover: null, layer: 'gaeltacht', metric: 'pop', theme: 'standard', ga: false, labels: true,
   reduce: matchMedia('(prefers-reduced-motion: reduce)').matches, cats: new Set(), access: new Set(), radius: 0, me: null,
-  data: {}, places: [], byCounty: {}, map: null, svg: null
+  data: {}, places: [], byCounty: {}, map: null, svg: null, listings: [], listMsg: '', listKey: ''
 };
 const reduce = () => S.reduce || S.theme === 'sensory';
 
@@ -47,6 +57,77 @@ function setPlaces(raw, merge) {
 const layerCache = {};
 const loadLayer = name => layerCache[name] ||= getJSON(`./data/ireland/${name}.geojson`);
 const county = id => S.data.counties.features.find(f => f.properties.id === id);
+
+// ───────────── sector listings ─────────────
+const dslug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const dirCache = {};
+const dirGet = path => dirCache[path] ||= getJSON(`${DIR}/${path}`).catch(e => { delete dirCache[path]; throw e; });
+const sectorOf = cat => Object.keys(SECTOR_RX).find(k => SECTOR_RX[k].test(cat || '')) || null;
+let listSeq = 0;
+async function loadListings() {
+  const key = [...S.cats].sort().join(',') + '|' + (S.county || S.province || '');
+  if (key === S.listKey) return; S.listKey = key;
+  const seq = ++listSeq, area = S.county ? county(S.county).properties : null, prov = area ? area.province : S.province;
+  if (!S.cats.size || !prov) { S.listings = []; S.listMsg = S.cats.size ? 'pick' : ''; drawListings(); renderDetail(); return; }
+  S.listings = []; S.listMsg = 'loading'; drawListings(); renderDetail();
+  try {
+    const idx = await dirGet('index.json');
+    const cats = idx.categories.filter(c => S.cats.has(sectorOf(c)));
+    const got = await Promise.allSettled(cats.map(c => dirGet(`${prov.toLowerCase()}/${dslug(c)}.json`)));
+    if (seq !== listSeq) return;
+    S.listAttr = idx.attribution;
+    let rows = got.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+    if (area) rows = rows.filter(p => p.county === area.name);
+    S.listings = rows.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon)).sort((a, b) => a.name.localeCompare(b.name, 'en-IE'));
+    const failed = got.some(r => r.status === 'rejected');
+    S.listMsg = failed ? (rows.length ? 'partial' : 'error') : '';
+    if (failed) S.listKey = '';
+  } catch { if (seq !== listSeq) return; S.listings = []; S.listMsg = 'error'; S.listKey = ''; }
+  drawListings(); renderDetail();
+  const where = area ? cname(area) : pname(prov), what = [...S.cats].map(k => CATS[k]).join(' and ');
+  announce(S.listMsg === 'error' ? 'Listings could not load.' : `${fmt(S.listings.length)} ${what} listings in ${where}${S.listMsg === 'partial' ? ', but some could not load' : ''}.`);
+}
+function drawListings() {
+  const svgOn = S.mode === 'counties' || S.mode === 'stats';
+  S.svg?.listings(svgOn ? S.listings : [], openListing, reduce());
+  const m = S.map; if (!m?.getSource('listings')) return;
+  m.getSource('listings').setData({type: 'FeatureCollection', features: (SVG_MODES.has(S.mode) ? [] : S.listings).map((p, i) => ({type: 'Feature', properties: {i}, geometry: {type: 'Point', coordinates: [p.lon, p.lat]}}))});
+  pingMap();
+}
+let pingRaf;
+function pingMap() {
+  const m = S.map; cancelAnimationFrame(pingRaf); if (!m?.getLayer('listing-ping')) return;
+  if (reduce() || !S.listings.length) { m.setPaintProperty('listing-ping', 'circle-opacity', 0); return; }
+  const t0 = performance.now(), dur = 1400, n = 3;
+  const step = now => {
+    const t = (now - t0) / dur; if (t >= n) { m.setPaintProperty('listing-ping', 'circle-opacity', 0); return; }
+    const f = t % 1; m.setPaintProperty('listing-ping', 'circle-radius', 5 + f * 16); m.setPaintProperty('listing-ping', 'circle-opacity', .55 * (1 - f));
+    pingRaf = requestAnimationFrame(step);
+  };
+  pingRaf = requestAnimationFrame(step);
+}
+function listingCard(p) {
+  const code = p.eircode ? ` · ${esc(p.eircode)}` : '';
+  return `<strong>${esc(p.name)}</strong><br><small>${esc(p.address || p.county)}${code} · ${esc(p.category)}</small>
+    <p class="irl-acc-note">No Places &amp; Faces route guide yet.</p>
+    ${p.website && /^https?:/i.test(p.website) ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">Website →</a> · ` : ''}${p.directions && /^https:/i.test(p.directions) ? `<a href="${esc(p.directions)}" target="_blank" rel="noopener">Directions →</a>` : ''}`;
+}
+function openListing(p) {
+  if (!p) return;
+  if (S.map && !SVG_MODES.has(S.mode)) new window.maplibregl.Popup({offset: 10, maxWidth: '300px'}).setLngLat([p.lon, p.lat]).setHTML(listingCard(p)).addTo(S.map);
+  else { const box = $('irlPop'); box.innerHTML = listingCard(p) + '<button type="button" class="irl-x" aria-label="Close">×</button>'; box.hidden = false; box.querySelector('.irl-x').onclick = () => { box.hidden = true; }; (box.querySelector('a') || box.querySelector('.irl-x')).focus(); }
+  S.svg?.ping(S.listings.indexOf(p), reduce());
+}
+function listingsHtml(where) {
+  if (!S.cats.size) return '';
+  const what = [...S.cats].map(k => CATS[k]).join(' and ');
+  if (S.listMsg === 'loading') return `<p class="irl-ls-head">Finding every ${esc(what.toLowerCase())} listing in ${esc(where)}…</p>`;
+  if (S.listMsg === 'error') return `<p class="irl-ls-head">${esc(what)} listings could not load. Check your connection and try again.</p>`;
+  return `<p class="irl-ls-head"><b>${fmt(S.listings.length)}</b> ${esc(what)} listing${S.listings.length === 1 ? '' : 's'} in ${esc(where)}</p>
+    ${S.listMsg === 'partial' ? '<p class="small muted">Some listings could not load, so this list may be incomplete. Choose the sector again to retry.</p>' : ''}
+    ${S.listings.length ? `<ul class="irl-guides irl-ls">${S.listings.map((p, i) => `<li><button type="button" data-listing="${i}">${esc(p.name)}<small>${esc(p.address || p.town || p.county)}${p.eircode ? ' · ' + esc(p.eircode) : ''} · ${esc(p.category)}</small></button></li>`).join('')}</ul>` : ''}
+    ${S.listAttr ? `<p class="small muted irl-ls-attr">${esc(S.listAttr)}</p>` : ''}`;
+}
 const cname = p => S.ga ? p.ga : p.name;
 const pname = p => S.ga ? PGA[p] : p;
 const pop = id => S.data.census.counties[id]?.pop ?? null;
@@ -125,13 +206,17 @@ function ensureMap() {
       m.addLayer({id: 'clusters', type: 'circle', source: 'places', filter: ['has', 'point_count'], paint: {'circle-color': ACCENT, 'circle-radius': ['step', ['get', 'point_count'], 16, 10, 22, 100, 30], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3}});
       m.addLayer({id: 'cluster-n', type: 'symbol', source: 'places', filter: ['has', 'point_count'], layout: {'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13}, paint: {'text-color': '#fff'}});
       m.addLayer({id: 'place', type: 'circle', source: 'places', filter: ['!', ['has', 'point_count']], paint: {'circle-color': ACCENT, 'circle-radius': 8, 'circle-stroke-color': '#fff', 'circle-stroke-width': 3}});
+      m.addSource('listings', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+      m.addLayer({id: 'listing-ping', type: 'circle', source: 'listings', paint: {'circle-color': ACCENT, 'circle-radius': 5, 'circle-opacity': 0, 'circle-radius-transition': {duration: 0}, 'circle-opacity-transition': {duration: 0}}});
+      m.addLayer({id: 'listing', type: 'circle', source: 'listings', paint: {'circle-color': '#121212', 'circle-radius': 5, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2}});
       m.addSource('me', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
       m.addLayer({id: 'me', type: 'circle', source: 'me', paint: {'circle-color': '#1A73E8', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 3}});
-      syncMap(); ok(m);
+      syncMap(); drawListings(); ok(m);
     });
     m.on('click', 'clusters', e => { const f = e.features[0]; m.getSource('places').getClusterExpansionZoom(f.properties.cluster_id).then(z => m.easeTo({center: f.geometry.coordinates, zoom: z, duration: reduce() ? 0 : 600})); });
     m.on('click', 'place', e => openPlace(S.places.find(p => p.id === e.features[0].properties.id)));
-    for (const l of ['clusters', 'place']) { m.on('mouseenter', l, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; }); }
+    m.on('click', 'listing', e => openListing(S.listings[e.features[0].properties.i]));
+    for (const l of ['clusters', 'place', 'listing']) { m.on('mouseenter', l, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; }); }
   }));
 }
 const placesFC = () => ({type: 'FeatureCollection', features: visiblePlaces().map(p => ({type: 'Feature', properties: {id: p.id, name: p.name}, geometry: {type: 'Point', coordinates: [p.lon, p.lat]}}))});
@@ -184,11 +269,11 @@ async function setMode(mode, {quiet} = {}) {
     $('irlLegend').hidden = true;
     try { await ensureMap(); S.map.resize(); syncMap(); } catch { const m = $('irlMapMsg'); m.hidden = false; m.textContent = 'The street map could not load. The county, province, statistics and culture maps still work.'; }
   }
-  renderDetail(); renderList(); pushState();
+  drawListings(); loadListings(); renderDetail(); renderList(); pushState();
   const sel = S.county ? bounds(county(S.county).geometry) : S.province ? bounds(S.data.provinces.features.find(f => f.properties.province === S.province).geometry) : IRELAND;
   if (!quiet) fitTo(sel);
 }
-function syncAll() { syncSvg(); syncMap(); renderDetail(); renderList(); }
+function syncAll() { syncSvg(); syncMap(); renderDetail(); renderList(); loadListings(); }
 
 // ───────────── panel ─────────────
 let liveT;
@@ -207,19 +292,22 @@ function renderDetail() {
       ${towns.length ? `<p class="small muted">Largest towns, Census 2022: ${towns.map(t => `<button type="button" class="linkish" data-town="${esc(t[0])}">${esc(t[0])}</button> ${fmt(t[3])}`).join(' · ')}</p>` : ''}
       ${g.length ? `<ul class="irl-guides">${g.map(pl => `<li><button type="button" data-place="${esc(pl.id)}">${esc(pl.name)}<small>${esc(pl.address)} · ${esc(CATS[pl.category] || 'Other')}</small></button></li>`).join('')}</ul>`
         : `<p class="muted">No route guides in ${esc(cname(p))} yet${S.cats.size || S.access.size || S.radius ? ' that match your filters' : ''}.</p>`}
+      ${listingsHtml(cname(p))}
       <div class="row"><a class="btn" href="${site('index.html#contact')}">${g.length ? 'Add a venue' : 'Bring Places &amp; Faces to ' + esc(p.name)}</a><button type="button" class="chip irl-clear">Whole island</button></div>`;
   } else if (S.province) {
     const cs = S.data.counties.features.filter(f => f.properties.province === S.province);
     const total = cs.reduce((a, f) => a + (pop(f.properties.id) || 0), 0), hasNI = cs.some(f => f.properties.ni);
     box.innerHTML = `<p class="eyebrow">Province</p><h2>${esc(pname(S.province))}</h2>
       <div class="facts"><div><span>Counties</span><b>${cs.length}</b></div><div><span>Route guides</span><b>${cs.reduce((a, f) => a + S.byCounty[f.properties.id].length, 0)}</b></div><div><span>${hasNI ? 'Pop. 2022, ROI part' : 'Population 2022'}</span><b>${fmt(total)}</b></div></div>
-      <p class="muted">Choose a county in ${esc(pname(S.province))}.</p><div class="row"><button type="button" class="chip irl-clear">Whole island</button></div>`;
+      <p class="muted">Choose a county in ${esc(pname(S.province))}.</p>${listingsHtml(pname(S.province))}<div class="row"><button type="button" class="chip irl-clear">Whole island</button></div>`;
   } else {
     box.innerHTML = `<p class="eyebrow">Island of Ireland</p><h2>32 counties · 4 provinces</h2>
       <div class="facts"><div><span>Republic, 2022</span><b>${fmt(about.republic_total)}</b></div><div><span>N. Ireland, 2021</span><b>${fmt(about.northern_ireland_total)}</b></div><div><span>Guides</span><b>${vis.size}</b></div></div>
-      <p class="muted">${S.mode === 'guides' ? 'Orange markers are route guides; a number groups nearby guides.' : 'Select a county on the map or in the list below.'}</p>`;
+      <p class="muted">${S.mode === 'guides' ? 'Orange markers are route guides; a number groups nearby guides.' : 'Select a county on the map or in the list below.'}</p>
+      ${S.listMsg === 'pick' ? `<p class="irl-ls-head">Choose a county to see every ${esc([...S.cats].map(k => CATS[k]).join(' and ').toLowerCase())} listing in it.</p>` : ''}`;
   }
   box.querySelector('.irl-clear')?.addEventListener('click', clearSelection);
+  box.querySelectorAll('[data-listing]').forEach(b => b.addEventListener('click', () => openListing(S.listings[+b.dataset.listing])));
   box.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', async () => { const p = S.places.find(x => x.id === b.dataset.place); await flyTo([p.lon, p.lat], 14, 'guides'); openPlace(p); }));
   box.querySelectorAll('[data-town]').forEach(b => b.addEventListener('click', () => { const t = S.data.towns.find(x => x[0] === b.dataset.town); flyTo([t[1], t[2]], 13); }));
 }
