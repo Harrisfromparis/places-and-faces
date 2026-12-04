@@ -73,8 +73,10 @@ nav a:hover{color:var(--accent)}
 
 /* hero: full-bleed street photo, white type, route stats */
 .hero{position:relative;color:#fff;background:var(--black);overflow:hidden;min-height:min(86vh,760px);display:flex;align-items:center}
-.hero::before{content:"";position:absolute;inset:0;background:url("https://static.wixstatic.com/media/b78ffe_34de3aeec5024f68b03fe6e273a14ba6~mv2.jpg/v1/fit/w_4096,h_2048,q_80/front-door.jpg") 49% 47%/auto 165% no-repeat;opacity:.9}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.1) 100%)}
+.hero::before{content:"";position:absolute;inset:0;background:url("https://static.wixstatic.com/media/b78ffe_1e93e13de5934b2782dc310439133a44~mv2.jpg/v1/fill/w_2400,h_1320,q_80/reginalds-tower.jpg") 62% 50%/cover no-repeat;opacity:.95}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.15) 100%)}
+.hero-credit{position:absolute;right:12px;bottom:8px;z-index:1;margin:0;font-size:.72rem;color:rgba(255,255,255,.75)}
+.hero-credit a{color:#fff}
 .hero .wrap{position:relative;z-index:1;width:100%}
 .hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:center;padding:clamp(4rem,9vw,7rem) 0}
 .hero h1{color:#fff;max-width:12ch}

@@ -506,3 +506,6 @@ h1{letter-spacing:-.025em}
 .btn.btn-quiet{background:transparent;color:var(--clay);border:1.5px solid var(--clay)}
 .btn.btn-quiet:hover{background:var(--clay-tint);color:var(--clay-dark);border-color:var(--clay-dark)}
 .btn.btn-here{border-radius:var(--r-btn)}
+.topbar .map-link{color:#fff;text-decoration:none;font-weight:700;border-radius:var(--r-btn)}
+.topbar .map-link:hover{color:var(--clay);background:transparent}
+@media (max-width:1100px){.topbar .map-link span{display:none}}

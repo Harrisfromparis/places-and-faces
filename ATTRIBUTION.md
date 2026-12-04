@@ -17,3 +17,7 @@ Bundled libraries (vendor/): MapLibre GL JS 4.7.1 (BSD-3-Clause), three.js 0.169
 Street map: © OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright · OpenFreeMap Liberty style, https://openfreemap.org/ · Outdoor routes: public Valhalla service, https://valhalla1.openstreetmap.de/ (OSM data). Check public service terms before heavy production use.
 
 The demo practice is synthetic: no premises survey or photography.
+
+## Map of Ireland and homepage photo
+
+See `DATA-SOURCES.md` for the census, boundary and town data. Homepage photo: "Reginald's Tower, The Quay, Waterford City, Ireland" by Vadrefjord, Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).

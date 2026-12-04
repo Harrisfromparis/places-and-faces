@@ -1,0 +1,118 @@
+{
+ "_about": {
+  "republic": "Census of Population 2022 (3 April 2022), CSO table F1001, county population (both sexes). Licence: CC BY 4.0, Central Statistics Office.",
+  "republic_total": 5149139,
+  "northern_ireland": "Census 2021 (21 March 2021), NISRA. NISRA does not publish Census 2021 totals for the six traditional counties; results are published for the 11 Local Government Districts. Northern Ireland total shown.",
+  "northern_ireland_total": 1903175,
+  "source_urls": [
+   "https://data.cso.ie/table/F1001",
+   "https://www.nisra.gov.uk/census2021"
+  ]
+ },
+ "counties": {
+  "carlow": {
+   "pop": 61968,
+   "census": "CSO Census 2022"
+  },
+  "dublin": {
+   "pop": 1458154,
+   "census": "CSO Census 2022"
+  },
+  "kildare": {
+   "pop": 247774,
+   "census": "CSO Census 2022"
+  },
+  "kilkenny": {
+   "pop": 104160,
+   "census": "CSO Census 2022"
+  },
+  "laois": {
+   "pop": 91877,
+   "census": "CSO Census 2022"
+  },
+  "longford": {
+   "pop": 46751,
+   "census": "CSO Census 2022"
+  },
+  "louth": {
+   "pop": 139703,
+   "census": "CSO Census 2022"
+  },
+  "meath": {
+   "pop": 220826,
+   "census": "CSO Census 2022"
+  },
+  "offaly": {
+   "pop": 83150,
+   "census": "CSO Census 2022"
+  },
+  "westmeath": {
+   "pop": 96221,
+   "census": "CSO Census 2022"
+  },
+  "wexford": {
+   "pop": 163919,
+   "census": "CSO Census 2022"
+  },
+  "wicklow": {
+   "pop": 155851,
+   "census": "CSO Census 2022"
+  },
+  "clare": {
+   "pop": 127938,
+   "census": "CSO Census 2022"
+  },
+  "cork": {
+   "pop": 584156,
+   "census": "CSO Census 2022"
+  },
+  "kerry": {
+   "pop": 156458,
+   "census": "CSO Census 2022"
+  },
+  "limerick": {
+   "pop": 209536,
+   "census": "CSO Census 2022"
+  },
+  "tipperary": {
+   "pop": 167895,
+   "census": "CSO Census 2022"
+  },
+  "waterford": {
+   "pop": 127363,
+   "census": "CSO Census 2022"
+  },
+  "galway": {
+   "pop": 277737,
+   "census": "CSO Census 2022"
+  },
+  "leitrim": {
+   "pop": 35199,
+   "census": "CSO Census 2022"
+  },
+  "mayo": {
+   "pop": 137970,
+   "census": "CSO Census 2022"
+  },
+  "roscommon": {
+   "pop": 70259,
+   "census": "CSO Census 2022"
+  },
+  "sligo": {
+   "pop": 70198,
+   "census": "CSO Census 2022"
+  },
+  "cavan": {
+   "pop": 81704,
+   "census": "CSO Census 2022"
+  },
+  "donegal": {
+   "pop": 167084,
+   "census": "CSO Census 2022"
+  },
+  "monaghan": {
+   "pop": 65288,
+   "census": "CSO Census 2022"
+  }
+ }
+}

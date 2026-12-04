@@ -37,3 +37,14 @@ python3 -m http.server 4173   # then open http://localhost:4173/plan.html
 The engine and studio began as *Places Navigation Ultimate v0.3* (MIT), written independently from the five reference projects; none of their code is included. See `ATTRIBUTION.md` and `licenses/`. Bundled libraries are in `vendor/`: MapLibre GL JS (BSD-3), three.js (MIT), Pannellum (MIT), fonts (OFL); see `vendor/LICENSES.txt`. Map data © OpenStreetMap contributors.
 
 The demo GP practice is illustrative and not surveyed. This is not for emergency or evacuation guidance.
+
+## Map of Ireland (`ireland.html`)
+
+All-island map of 32 counties and 4 provinces with Census 2022 figures. Two renderers share one state:
+
+- **SVG engine** (`src/ireland/svg-engine.mjs`): counties, provinces, statistics (population, density, census towns, guides) and culture layers (Gaeltacht, dioceses, NUTS 3). No map library needed; keyboard focusable; works offline once saved.
+- **MapLibre** (`vendor/maplibre-gl.js`): street map and route guides with clustering.
+
+Also: search (counties in English and Irish, provinces, 866 Census 2022 towns, guides, NI postcodes), category and verified-accessibility filters, near me with radius, Standard/Sensory/Contrast/Mono/Dark themes, Irish names, link sharing with full state in the URL, embed code (`?embed=1`), GeoJSON and SVG export, print, CSV/GeoJSON import (device only) and offline saving (`sw.js`).
+
+Tests: `npm test` (unit) and `python3 tools/verify-ireland.py` (browser, needs `python3 -m http.server 8765`).

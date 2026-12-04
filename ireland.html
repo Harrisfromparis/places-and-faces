@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map of Ireland — Places &amp; Faces</title>
+<meta name="description" content="An all-island map of Ireland's 32 counties and four provinces with Census 2022 figures. Choose a county to find Places &amp; Faces route guides, then plan your visit.">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="ireland.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body class="irl" data-map-theme="standard">
+<a class="skip" href="#irlSearch">Skip to the map search</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="mark" href="index.html" aria-label="Places and Faces, home">
+      <svg class="mark-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V18a12 12 0 0 1 24 0v18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="4.5" fill="var(--accent)"/></svg>
+      <span>Places <em>&amp;</em> Faces</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="opt"><a href="ireland.html" aria-current="page">Map of Ireland</a></li>
+        <li class="opt"><a href="index.html#look-around">360° walk</a></li>
+        <li class="opt"><a href="index.html#how">How it works</a></li>
+        <li class="opt"><a class="nav-out" href="index.html#contact">For venues</a></li>
+        <li><a class="nav-cta" href="plan.html">Plan a visit</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="irl-main" class="irl-app">
+  <aside class="irl-panel" aria-label="Explore Ireland">
+    <p class="eyebrow">All-island map · Census 2022</p>
+    <h1>Find a place <em>anywhere</em> in Ireland.</h1>
+    <p class="irl-lede">All 32 counties, north and south. Choose a county to see its route guides, then plan your visit.</p>
+
+    <div class="irl-searchbox">
+      <label class="irl-search">
+        <span class="sr-only">Search counties, towns, places or a Northern Ireland postcode</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="irlSearch" type="search" placeholder="County, town, place or BT postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="irlResults">
+      </label>
+      <ul id="irlResults" class="irl-results" role="listbox" aria-label="Search results" hidden></ul>
+    </div>
+
+    <div class="irl-modes" role="radiogroup" aria-label="Map view">
+      <button type="button" role="radio" data-mode="counties" aria-checked="true">Counties</button>
+      <button type="button" role="radio" data-mode="provinces" aria-checked="false">Provinces</button>
+      <button type="button" role="radio" data-mode="stats" aria-checked="false">Statistics</button>
+      <button type="button" role="radio" data-mode="culture" aria-checked="false">Culture</button>
+      <button type="button" role="radio" data-mode="street" aria-checked="false">Street</button>
+      <button type="button" role="radio" data-mode="guides" aria-checked="false">Guides</button>
+      <button type="button" role="radio" data-mode="satellite" aria-checked="false" disabled title="Needs a licensed aerial imagery provider">Satellite</button>
+    </div>
+
+    <div id="irlStats" class="irl-opt" hidden>
+      <label>Show <select id="irlMetric">
+        <option value="pop">Population (Census 2022)</option>
+        <option value="density">People per km² (Census 2022)</option>
+        <option value="towns">Census towns (2022)</option>
+        <option value="guides">Route guides</option>
+      </select></label>
+    </div>
+    <div id="irlCulture" class="irl-opt" hidden>
+      <label>Layer <select id="irlLayer">
+        <option value="gaeltacht">Gaeltacht areas</option>
+        <option value="dioceses">Catholic dioceses</option>
+        <option value="nuts3">NUTS 3 statistical regions</option>
+      </select></label>
+      <p id="irlLayerNote" class="small muted"></p>
+    </div>
+
+    <section id="irlDetail" class="irl-detail" aria-live="polite" aria-atomic="true"></section>
+
+    <details id="irlFilters" class="irl-box" open>
+      <summary>Find guides</summary>
+      <p class="small muted">Category</p>
+      <div id="irlCats" class="irl-chips" role="group" aria-label="Category"></div>
+      <p class="small muted">Accessibility, verified on site</p>
+      <div id="irlAccess" class="irl-checks"></div>
+      <div class="irl-near">
+        <button type="button" id="irlNear" class="chip">Near me</button>
+        <label>Within <select id="irlRadius"><option value="0">any distance</option><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label>
+      </div>
+    </details>
+
+    <nav class="irl-list" aria-label="Counties by province" id="irlList"></nav>
+
+    <details class="irl-box">
+      <summary>Display</summary>
+      <div class="irl-themes" role="group" aria-label="Map colours">
+        <button type="button" data-theme-btn="standard" aria-pressed="true">Standard</button>
+        <button type="button" data-theme-btn="sensory" aria-pressed="false">Sensory</button>
+        <button type="button" data-theme-btn="contrast" aria-pressed="false">Contrast</button>
+        <button type="button" data-theme-btn="mono" aria-pressed="false">Mono</button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+      </div>
+      <label class="irl-check"><input type="checkbox" id="irlLabels" checked> Show county names</label>
+      <label class="irl-check"><input type="checkbox" id="irlGa"> Irish names (Gaeilge)</label>
+      <label class="irl-check"><input type="checkbox" id="irlMotion"> Reduce movement</label>
+      <p class="small muted">Sensory mode uses softer colours and no animation.</p>
+    </details>
+
+    <details class="irl-box">
+      <summary>Share, export and offline</summary>
+      <div class="irl-tools">
+        <button type="button" class="chip" id="irlShare">Copy link</button>
+        <button type="button" class="chip" id="irlEmbed">Copy embed code</button>
+        <button type="button" class="chip" id="irlGeo">Download GeoJSON</button>
+        <button type="button" class="chip" id="irlSvgOut">Download SVG</button>
+        <button type="button" class="chip" id="irlPrint">Print</button>
+        <button type="button" class="chip" id="irlOffline">Save for offline</button>
+        <label class="chip irl-file">Import places (CSV or GeoJSON)<input type="file" id="irlImport" accept=".csv,.json,.geojson"></label>
+      </div>
+    </details>
+    <p id="irlToolMsg" class="small irl-msg" role="status"></p>
+
+    <p class="irl-credit small">Population: <a href="https://data.cso.ie/table/F1001" rel="noopener">CSO Census 2022</a> (CC BY 4.0) and <a href="https://www.nisra.gov.uk/census2021" rel="noopener">NISRA Census 2021</a>. County boundaries: <a href="https://github.com/jonnymccullagh/ireland-counties-geojson" rel="noopener">ireland-counties-geojson</a> (GPL-3.0), from © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>; traditional county lines. Gaeltacht and diocese boundaries: CSO via <a href="https://github.com/conormag/ireland-maps" rel="noopener">conormag/ireland-maps</a> (MIT). Street map: <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a>. NI postcodes: <a href="https://postcodes.io" rel="noopener">postcodes.io</a>.</p>
+  </aside>
+
+  <div class="irl-map-wrap">
+    <div id="irlSvg" class="irl-svg-box"></div>
+    <div id="irlMap" class="irl-map" hidden role="region" aria-label="Street map. Use the panel for keyboard access."></div>
+    <div class="irl-stats" aria-hidden="true">
+      <div><span>Counties</span><b>32</b></div>
+      <div><span>Provinces</span><b>4</b></div>
+      <div><span>Guides live</span><b id="irlGuideCount">0</b></div>
+    </div>
+    <div id="irlLegend" class="irl-legend" hidden></div>
+    <div id="irlPop" class="irl-pop" role="dialog" aria-label="Place details" hidden></div>
+    <p id="irlMapMsg" class="irl-map-msg" hidden></p>
+  </div>
+  <p id="irlLive" class="sr-only" aria-live="polite"></p>
+</main>
+
+<script type="module" src="src/ireland.mjs"></script>
+</body>
+</html>
