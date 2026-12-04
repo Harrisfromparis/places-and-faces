@@ -273,7 +273,8 @@ function pushState() {
   if (S.mode !== 'counties') h.set('mode', S.mode); if (S.county) h.set('county', S.county); if (S.province) h.set('province', S.province.toLowerCase());
   if (S.mode === 'culture') h.set('layer', S.layer); if (S.mode === 'stats') h.set('metric', S.metric);
   if (S.theme !== 'standard') h.set('theme', S.theme); if (S.ga) h.set('lang', 'ga');
-  history.replaceState(null, '', location.pathname + location.search + (h.toString() ? '#' + h : ''));
+  // Full URL on purpose: a relative one would resolve against <base> (the CDN) and be refused as cross-origin.
+  try { history.replaceState(null, '', location.href.split('#')[0] + (h.toString() ? '#' + h : '')); } catch { /* sharing still works via Copy link */ }
 }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function exportGeoJSON() {
