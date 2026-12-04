@@ -16,7 +16,7 @@ const SECTOR_RX = {
   education: /school|educat|librar|college|universit|childcare|early years/i,
   shopping: /shop|retail|beauty|personal care/i,
   accommodation: /hotel|accommodation|hostel|b&b/i,
-  leisure: /theatre|arts|culture|sport|fitness|park|beach|outdoor|restaurant|caf|pub|bar/i,
+  leisure: /theatre|arts|culture|sport|fitness|park|beach|outdoor|restaurant|caf|\bpubs?\b|\bbars?\b/i,
   public: /government|garda|emergency|worship|communit|charit|bank|credit union|court|justice|post office|council|public|social|politic|constituency/i
 };
 const ACCESS = {stepFree: 'Step-free access', quietWaiting: 'Quiet waiting area', accessibleToilet: 'Accessible toilet', sensoryInfo: 'Sensory information', visualGuide: 'Visual route guide', tour360: '360° preview'};
@@ -79,11 +79,13 @@ async function loadListings() {
     let rows = got.flatMap(r => r.status === 'fulfilled' ? r.value : []);
     if (area) rows = rows.filter(p => p.county === area.name);
     S.listings = rows.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon)).sort((a, b) => a.name.localeCompare(b.name, 'en-IE'));
-    S.listMsg = !rows.length && got.some(r => r.status === 'rejected') ? 'error' : '';
-  } catch { if (seq !== listSeq) return; S.listings = []; S.listMsg = 'error'; }
+    const failed = got.some(r => r.status === 'rejected');
+    S.listMsg = failed ? (rows.length ? 'partial' : 'error') : '';
+    if (failed) S.listKey = '';
+  } catch { if (seq !== listSeq) return; S.listings = []; S.listMsg = 'error'; S.listKey = ''; }
   drawListings(); renderDetail();
   const where = area ? cname(area) : pname(prov), what = [...S.cats].map(k => CATS[k]).join(' and ');
-  announce(S.listMsg === 'error' ? 'Listings could not load.' : `${fmt(S.listings.length)} ${what} listings in ${where}.`);
+  announce(S.listMsg === 'error' ? 'Listings could not load.' : `${fmt(S.listings.length)} ${what} listings in ${where}${S.listMsg === 'partial' ? ', but some could not load' : ''}.`);
 }
 function drawListings() {
   const svgOn = S.mode === 'counties' || S.mode === 'stats';
@@ -122,6 +124,7 @@ function listingsHtml(where) {
   if (S.listMsg === 'loading') return `<p class="irl-ls-head">Finding every ${esc(what.toLowerCase())} listing in ${esc(where)}…</p>`;
   if (S.listMsg === 'error') return `<p class="irl-ls-head">${esc(what)} listings could not load. Check your connection and try again.</p>`;
   return `<p class="irl-ls-head"><b>${fmt(S.listings.length)}</b> ${esc(what)} listing${S.listings.length === 1 ? '' : 's'} in ${esc(where)}</p>
+    ${S.listMsg === 'partial' ? '<p class="small muted">Some listings could not load, so this list may be incomplete. Choose the sector again to retry.</p>' : ''}
     ${S.listings.length ? `<ul class="irl-guides irl-ls">${S.listings.map((p, i) => `<li><button type="button" data-listing="${i}">${esc(p.name)}<small>${esc(p.address || p.town || p.county)}${p.eircode ? ' · ' + esc(p.eircode) : ''} · ${esc(p.category)}</small></button></li>`).join('')}</ul>` : ''}
     ${S.listAttr ? `<p class="small muted irl-ls-attr">${esc(S.listAttr)}</p>` : ''}`;
 }
@@ -266,7 +269,7 @@ async function setMode(mode, {quiet} = {}) {
     $('irlLegend').hidden = true;
     try { await ensureMap(); S.map.resize(); syncMap(); } catch { const m = $('irlMapMsg'); m.hidden = false; m.textContent = 'The street map could not load. The county, province, statistics and culture maps still work.'; }
   }
-  drawListings(); renderDetail(); renderList(); pushState();
+  drawListings(); loadListings(); renderDetail(); renderList(); pushState();
   const sel = S.county ? bounds(county(S.county).geometry) : S.province ? bounds(S.data.provinces.features.find(f => f.properties.province === S.province).geometry) : IRELAND;
   if (!quiet) fitTo(sel);
 }

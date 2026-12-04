@@ -95,6 +95,7 @@ export class SvgEngine {
   ping(i, still) {
     this.gList.querySelectorAll('.ls.on').forEach(g => g.classList.remove('on'));
     const g = this.gList.querySelector(`.ls[data-i="${i}"]`); if (!g) return;
+    this.gList.classList.toggle('still', !!still);
     this.gList.append(g); if (!still) { void g.getBBox(); } g.classList.add('on');
   }
   labels(on, textFor) { this.gLabels.style.display = on ? '' : 'none'; if (textFor) for (const t of this.gLabels.children) t.textContent = textFor(t.dataset.id); }

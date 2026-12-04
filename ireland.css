@@ -101,7 +101,7 @@ nav a[aria-current="page"]{color:var(--accent)}
 .irl-svg .ls-ping{r:calc(var(--k) * 4.5px);fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center;animation:irl-ping 1.4s ease-out 3}
 .irl-svg .ls.on .ls-dot{fill:var(--accent)}
 .irl-svg .ls.on .ls-ping{animation:irl-ping 1.4s ease-out 2}
-.irl-svg .still .ls-ping,body.irl[data-map-theme="sensory"] .irl-svg .ls-ping{animation:none}
+.irl-svg .still .ls .ls-ping,.irl-svg .still .ls.on .ls-ping,body.irl[data-map-theme="sensory"] .irl-svg .ls.on .ls-ping,body.irl[data-map-theme="sensory"] .irl-svg .ls-ping{animation:none}
 @keyframes irl-ping{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(4.5)}}
 .irl-ls-head{margin:1rem 0 .25rem}
 .irl-ls{max-height:22rem;overflow:auto;padding-right:.25rem}
