@@ -65,11 +65,12 @@ p{margin:0 0 1rem}
 nav ul{display:flex;gap:1.75rem;list-style:none;margin:0;padding:0;align-items:center}
 nav a{text-decoration:none;font-size:.95rem;font-weight:500;color:#fff;transition:color .15s}
 nav a:hover{color:var(--accent)}
-.nav-cta{color:#fff!important;background:var(--accent);padding:.6rem 1.1rem;border-radius:var(--r);font-weight:700!important}
+.nav-cta{display:inline-block;white-space:nowrap;line-height:1.2;color:#fff!important;background:var(--accent);padding:.6rem 1.1rem;border-radius:var(--r);font-weight:700!important}
 .nav-cta:hover{background:var(--accent-dark)}
 .nav-out{border:1.5px solid #fff;padding:.5rem 1rem;border-radius:var(--r);font-weight:700!important}
 .nav-out:hover{color:#fff!important;border-color:var(--accent)}
 @media (max-width:860px){nav li.opt{display:none}}
+@media (max-width:480px){.nav-cta{padding:.5rem .85rem;font-size:.9rem}}
 
 /* hero: full-bleed street photo, white type, route stats */
 .hero{position:relative;color:#fff;background:var(--black);overflow:hidden;min-height:min(86vh,760px);display:flex;align-items:center}
@@ -170,7 +171,7 @@ nav a:hover{color:var(--accent)}
 .standard-grid{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:clamp(2rem,7vw,6rem);align-items:center}
 .standard p{max-width:36rem}
 .standard h2{margin-bottom:1.25rem}
-.seal svg{width:100%;height:auto}
+.seal svg{width:100%;height:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.18))}
 .ring{fill:var(--accent);stroke:none}
 .ring.thin{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:3 5}
 .seal-arch{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round}
