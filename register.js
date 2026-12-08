@@ -55,8 +55,13 @@
   });
   sheet.addEventListener("close", function () {
     document.documentElement.classList.remove("sheet-open");
+    if (location.hash === "#register" && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     if (opener && opener.focus) opener.focus();
   });
+  /* Links from other pages arrive as index.html#register. */
+  function fromHash() { if (location.hash === "#register" && !sheet.open) open(null); }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
 
   /* ---------- validation ---------- */
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
