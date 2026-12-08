@@ -6,6 +6,7 @@
 <title>Places &amp; Faces — Know the place before you go</title>
 <meta name="description" content="Places & Faces audits buildings for access and sensory conditions and turns what we find into route guides anyone can read before a visit. Universal design, from Waterford, Ireland.">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="register.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -195,7 +196,7 @@
       <h2>25% off for the first venue in each sector.</h2>
       <p>GP practices, theatres, shops, schools, public services. Pricing follows the scale and design of your space, and everything is agreed together. Calls and meetings are held in the evening.</p>
     </div>
-    <a class="btn light" href="#contact">Register interest</a>
+    <a class="btn light" href="#contact" data-open-register aria-haspopup="dialog">Register interest</a>
   </div>
 </section>
 
@@ -207,7 +208,7 @@
       <p>Write to us and we'll arrange an evening call.</p>
     </div>
     <div class="contact-card">
-      <a class="email" href="mailto:contactautismandme@gmail.com?subject=Places%20%26%20Faces%20enquiry">contactautismandme@gmail.com</a>
+      <a class="email" href="mailto:placesandfacesireland@gmail.com?subject=Places%20%26%20Faces%20enquiry">placesandfacesireland@gmail.com</a>
       <p class="small">Based in Waterford. Working across all 32 counties.</p>
     </div>
   </div>
@@ -221,8 +222,90 @@
     <span class="small">A universal design service by Autism &amp; Me · Waterford, Ireland · © 2026 · <a href="plan.html">Route planner</a> · <a href="ireland.html">Map of Ireland</a> · <a href="studio.html">Venue studio</a></span>
   </div>
 </footer>
+
+<dialog class="sheet" id="register" aria-labelledby="register-title">
+  <div class="sheet-head">
+    <div>
+      <p class="eyebrow">Founding venues</p>
+      <h2 id="register-title">Register your interest</h2>
+    </div>
+    <button type="button" class="sheet-close" data-close-register aria-label="Close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <form novalidate>
+      <p class="intro">Tell us about your premises and we will be in touch to arrange a free initial consultation.</p>
+
+      <div class="field">
+        <label for="reg-name">Name</label>
+        <input type="text" id="reg-name" name="name" autocomplete="name" required data-missing="Please enter your name." aria-describedby="reg-name-error">
+        <p class="error" id="reg-name-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="reg-address">Address <span class="opt">(optional)</span></label>
+        <input type="text" id="reg-address" name="address" autocomplete="street-address" aria-describedby="reg-address-error">
+        <p class="error" id="reg-address-error" role="alert"></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="reg-phone">Contact number</label>
+          <input type="tel" id="reg-phone" name="phone" autocomplete="tel" inputmode="tel" required data-missing="Please enter a contact number." aria-describedby="reg-phone-error">
+          <p class="error" id="reg-phone-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" name="email" autocomplete="email" required data-missing="Please enter your email address." aria-describedby="reg-email-error">
+          <p class="error" id="reg-email-error" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-premises">Premises</label>
+        <p class="hint" id="reg-premises-hint">The name and type of your premises, for example a GP practice, theatre, shop or school.</p>
+        <input type="text" id="reg-premises" name="premises" autocomplete="organization" required data-missing="Please tell us about your premises." aria-describedby="reg-premises-hint reg-premises-error">
+        <p class="error" id="reg-premises-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="reg-date">Suggest a date you would like to begin <span class="opt">(optional)</span></label>
+        <input type="date" id="reg-date" name="date">
+      </div>
+
+      <label class="check" for="reg-info">
+        <input type="checkbox" id="reg-info" name="info">
+        <span>Send me more information about the process</span>
+      </label>
+
+      <div class="notes">
+        <h3>Good to know</h3>
+        <ul>
+          <li>The initial consultation is free. All costs will be discussed at this meeting.</li>
+          <li>The fee is determined by the size and scope of the project.</li>
+          <li>Grants may be available, and we can provide information.</li>
+        </ul>
+      </div>
+
+      <p class="form-status" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="submit" class="btn">Register interest</button>
+        <button type="button" class="btn ghost" data-close-register>Cancel</button>
+      </div>
+      <p class="privacy">We use these details only to respond to your enquiry.</p>
+    </form>
+
+    <div class="done" hidden>
+      <h3>Thank you.</h3>
+      <p>We have your details and will be in touch to arrange your free initial consultation.</p>
+      <button type="button" class="btn" data-close-register>Close</button>
+    </div>
+  </div>
+</dialog>
 <link rel="stylesheet" href="vendor/pannellum.css">
 <script src="vendor/pannellum.js" defer></script>
 <script src="tour.js" defer></script>
+<script src="register.js" defer></script>
 </body>
 </html>
