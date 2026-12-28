@@ -48,3 +48,11 @@ All-island map of 32 counties and 4 provinces with Census 2022 figures. Two rend
 Also: search (counties in English and Irish, provinces, 866 Census 2022 towns, guides, NI postcodes), category and verified-accessibility filters, near me with radius, Standard/Sensory/Contrast/Mono/Dark themes, Irish names, link sharing with full state in the URL, embed code (`?embed=1`), GeoJSON and SVG export, print, CSV/GeoJSON import (device only) and offline saving (`sw.js`).
 
 Tests: `npm test` (unit) and `python3 tools/verify-ireland.py` (browser, needs `python3 -m http.server 8765`).
+
+## Worldwide lookup, whole-route guide and open data
+
+- **Address search in any country** (`src/lookup.mjs`): the map search accepts an address, an Eircode or a postcode from 20 or so countries. It uses two free, keyless services on OpenStreetMap data, Photon first and Nominatim as the fallback, called only when a visitor chooses to search. Open map data holds only some full Eircodes, so the page says when it is showing an area instead of an exact point.
+- **The whole route in one go** (`src/audio-guide.mjs`): in the preview, visitors can listen to the full guide from start to arrival, or save it as a text file to print or share. It is built from the same steps and "what to expect" lines as the screen.
+- **Open accessibility data** (`src/open-data.mjs`): "Download accessibility data" on the map exports every listed place in an A11yJSON-style format, with facts worked out from the venue map (step-free reach, entrance, accessible toilets, quiet room, sound and light). See `docs/OPEN-DATA.md`.
+
+Checks: `npm test` and `python3 tools/verify-upgrades.py` (browser, needs `python3 -m http.server 8765`).

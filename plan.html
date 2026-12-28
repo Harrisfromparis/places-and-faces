@@ -159,6 +159,14 @@ try{var s=JSON.parse(localStorage.getItem('pf-settings')||'{}'),h=document.docum
             <select id="pvSpeed"><option value="9000">Slow</option><option value="6000" selected>Steady</option><option value="3500">Quick</option></select></label>
           <label class="switch"><input type="checkbox" id="pvSpeak"><span class="switch-ui" aria-hidden="true"></span><span>Read aloud</span></label>
         </div>
+        <div class="pv-whole" role="group" aria-labelledby="hWhole">
+          <p class="pv-whole-h" id="hWhole">The whole route in one go</p>
+          <div class="pv-whole-row">
+            <button type="button" class="btn btn-quiet" id="pvWhole" aria-pressed="false"><span>Listen to the whole guide</span></button>
+            <button type="button" class="btn btn-quiet" id="pvSave">Save the guide as text</button>
+          </div>
+          <p class="pv-whole-note" id="pvWholeNote" role="status"></p>
+        </div>
         <p class="pv-keys">Keys: ← → to move, Space to play or pause, Esc to close.</p>
         <a class="look360 slim" href="index.html#look-around"><span><strong>Look around in 360°</strong><small>See a real clinic’s street, entrance and lobby. Photos: Hillyfield Productions.</small></span></a>
       </section>

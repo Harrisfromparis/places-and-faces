@@ -3,6 +3,8 @@
 import {adaptDirectory} from './directory.mjs';
 import {IRELAND, bounds, countyAt, haversineKm, areaKm2, isEircode, isNIPostcode} from './ireland/geo.mjs';
 import {SvgEngine} from './ireland/svg-engine.mjs';
+import {geocode, detectPostcode, formatPostcode, precisionWords} from './lookup.mjs';
+import {toCollection} from './open-data.mjs';
 
 const STREET = 'https://tiles.openfreemap.org/styles/liberty';
 const ACCENT = '#FC5200';
@@ -239,14 +241,21 @@ function search(q) {
   const box = $('irlResults'), n = norm(q.trim());
   if (!n) { box.hidden = true; results = []; $('irlSearch').setAttribute('aria-expanded', 'false'); return; }
   results = [];
-  if (isEircode(q)) results.push({type: 'note', label: 'Eircode lookup needs a licensed Eircode dataset, which this map does not have yet. Try the town or county name.'});
-  if (isNIPostcode(q)) results.push({type: 'postcode', label: q.toUpperCase().trim(), sub: 'Northern Ireland postcode'});
+  const codes = detectPostcode(q), niCode = isNIPostcode(q);
+  if (niCode) results.push({type: 'postcode', label: q.toUpperCase().trim(), sub: 'Northern Ireland postcode'});
   results.push(
     ...S.data.counties.features.filter(f => norm(f.properties.name).includes(n) || norm(f.properties.ga).includes(n)).map(f => ({type: 'county', id: f.properties.id, label: 'County ' + f.properties.name, sub: f.properties.ga})),
     ...ORDER.filter(p => norm(p).includes(n) || norm(PGA[p]).includes(n)).map(p => ({type: 'province', id: p, label: p, sub: 'Province · ' + PGA[p]})),
     ...S.places.filter(p => norm(p.name + ' ' + p.address).includes(n)).map(p => ({type: 'place', place: p, label: p.name, sub: 'Route guide'})),
     ...S.data.towns.filter(t => norm(t[0]).includes(n)).slice(0, 6).map(t => ({type: 'town', town: t, label: t[0], sub: (county(t[4]) ? 'Co. ' + county(t[4]).properties.name + ' · ' : '') + fmt(t[3]) + ' people, 2022'})));
-  results = results.slice(0, 10); active = results.findIndex(r => r.type !== 'note');
+  results = results.slice(0, 9);
+  // Anything typed can also be looked up on the open map: Eircodes, postcodes and addresses in any country.
+  if (q.trim().length >= 3 && !niCode) {
+    const address = {type: 'address', q: q.trim(), label: codes.length ? `Find ${formatPostcode(q)} on the map` : `Find the address “${q.trim()}”`,
+      sub: isEircode(q) ? 'Eircode · open map data, may show the area' : codes.length ? codes.map(c => c.name).slice(0, 3).join(' or ') + ' ' + codes[0].label : 'Any country · open map data'};
+    codes.length ? results.unshift(address) : results.push(address);
+  }
+  active = results.findIndex(r => r.type !== 'note');
   box.innerHTML = results.length ? results.map((r, i) => `<li role="option" id="irlr${i}" aria-selected="${i === active}" data-i="${i}" class="${r.type}">${esc(r.label)} <small>${esc(r.sub || '')}</small></li>`).join('') : '<li role="option" aria-disabled="true">No matches. Try a county, town or place.</li>';
   box.hidden = false; $('irlSearch').setAttribute('aria-expanded', 'true');
   $('irlSearch').setAttribute('aria-activedescendant', active >= 0 ? 'irlr' + active : '');
@@ -265,6 +274,17 @@ async function choose(r) {
       if (f) S.county = f.properties.id; await flyTo(pt, 14); syncAll(); announce(`Postcode ${r.label} found.`);
     } catch { $('irlToolMsg').textContent = 'That postcode could not be found.'; }
   }
+  else if (r.type === 'address') {
+    $('irlToolMsg').textContent = 'Searching the open map…';
+    const c = S.map?.getCenter?.(), found = await geocode(r.q, {lang: S.ga ? 'ga' : 'en', near: c ? {lat: c.lat, lon: c.lng} : null});
+    const hit = found.results[0];
+    if (!hit) { $('irlToolMsg').textContent = found.error || 'No address matched.'; announce($('irlToolMsg').textContent); return; }
+    const pt = [hit.lon, hit.lat], f = countyAt(pt, S.data.counties.features);
+    if (f) S.county = f.properties.id;
+    await flyTo(pt, hit.kind && /city|town|administrative|county|state|country/.test(hit.kind) ? 11 : 16); syncAll();
+    const words = precisionWords(r.q, hit) + (f ? '' : ' This is outside the island of Ireland, so county figures do not apply.');
+    $('irlToolMsg').textContent = words; announce(words);
+  }
 }
 
 // ───────────── tools ─────────────
@@ -277,6 +297,17 @@ function pushState() {
   try { history.replaceState(null, '', location.href.split('#')[0] + (h.toString() ? '#' + h : '')); } catch { /* sharing still works via Copy link */ }
 }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+async function exportOpenData() {
+  const msg = $('irlToolMsg'); msg.textContent = 'Preparing the accessibility data…';
+  const buildings = {};
+  for (const p of S.places) {
+    if (!p.buildingUrl) continue;
+    try { buildings[p.buildingId || p.id] = await getJSON(p.buildingUrl); } catch { /* a place without a readable map is exported without computed facts */ }
+  }
+  const fc = toCollection(S.places, buildings);
+  download('faces-and-places-accessibility.json', JSON.stringify(fc, null, 2), 'application/json');
+  msg.textContent = `Downloaded accessibility data for ${fc.features.length} place${fc.features.length === 1 ? '' : 's'} (A11yJSON-style).`;
+}
 function exportGeoJSON() {
   const f = S.county ? [county(S.county)] : S.province ? S.data.counties.features.filter(x => x.properties.province === S.province) : S.data.counties.features;
   const ids = new Set(f.map(x => x.properties.id));
@@ -297,7 +328,7 @@ async function saveOffline() {
   if (!('serviceWorker' in navigator) || !('caches' in window)) { msg.textContent = 'This browser cannot save maps for offline use.'; return; }
   try {
     await navigator.serviceWorker.register(new URL('/sw.js', location.origin).href); await navigator.serviceWorker.ready;
-    const files = ['styles.css', 'ireland.css', 'src/ireland.mjs', 'src/ireland/geo.mjs', 'src/ireland/svg-engine.mjs', 'src/directory.mjs', 'data/ireland/counties.geojson', 'data/ireland/provinces.geojson', 'data/ireland/census.json', 'data/ireland/towns.json', 'data/ireland/gaeltacht.geojson', 'data/ireland/dioceses.geojson', 'data/ireland/nuts3.geojson', 'data/places.json', 'vendor/fonts/inter-tight-latin-400-normal.woff2', 'vendor/fonts/inter-tight-latin-500-normal.woff2', 'vendor/fonts/inter-tight-latin-600-normal.woff2', 'vendor/fonts/inter-tight-latin-700-normal.woff2', 'vendor/fonts/inter-tight-latin-800-normal.woff2'].map(u => new URL(u, document.baseURI).href);
+    const files = ['styles.css', 'ireland.css', 'src/ireland.mjs', 'src/ireland/geo.mjs', 'src/ireland/svg-engine.mjs', 'src/directory.mjs', 'src/lookup.mjs', 'src/open-data.mjs', 'src/core.mjs', 'src/plan-guide.mjs', 'data/ireland/counties.geojson', 'data/ireland/provinces.geojson', 'data/ireland/census.json', 'data/ireland/towns.json', 'data/ireland/gaeltacht.geojson', 'data/ireland/dioceses.geojson', 'data/ireland/nuts3.geojson', 'data/places.json', 'vendor/fonts/inter-tight-latin-400-normal.woff2', 'vendor/fonts/inter-tight-latin-500-normal.woff2', 'vendor/fonts/inter-tight-latin-600-normal.woff2', 'vendor/fonts/inter-tight-latin-700-normal.woff2', 'vendor/fonts/inter-tight-latin-800-normal.woff2'].map(u => new URL(u, document.baseURI).href);
     const c = await caches.open('pf-ireland-v1'); await c.addAll([location.href.split('#')[0], ...files]);
     msg.textContent = 'Saved on this device. The county, province, statistics and culture maps now open without a connection. The street map still needs one.';
   } catch (e) { msg.textContent = 'Could not save for offline use: ' + e.message; }
@@ -365,6 +396,7 @@ async function boot() {
   $('irlShare').addEventListener('click', () => copy(location.href, 'Link'));
   $('irlEmbed').addEventListener('click', () => { const u = new URL(location.href); u.searchParams.set('embed', '1'); copy(`<iframe src="${u.href}" title="Map of Ireland, Places and Faces" width="100%" height="560" style="border:0" loading="lazy"></iframe>`, 'Embed code'); });
   $('irlGeo').addEventListener('click', exportGeoJSON);
+  $('irlA11y')?.addEventListener('click', exportOpenData);
   $('irlSvgOut').addEventListener('click', () => { if (!SVG_MODES.has(S.mode)) { $('irlToolMsg').textContent = 'Switch to Counties, Provinces, Statistics or Culture to download an SVG.'; return; } download('places-and-faces-ireland.svg', S.svg.svgText(), 'image/svg+xml'); $('irlToolMsg').textContent = 'SVG downloaded.'; });
   $('irlPrint').addEventListener('click', () => print());
   $('irlOffline').addEventListener('click', saveOffline);
