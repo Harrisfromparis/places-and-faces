@@ -1,4 +1,4 @@
-/* Places & Faces — 360° walk (Pannellum, MIT). Photos: Hillyfield Productions, 2 December 2026. People blurred. */
+/* Faces and Places — 360° walk (Pannellum, MIT). Photos: Hillyfield Productions, 2 December 2026. People blurred. */
 (() => {
   const BASE = document.currentScript ? document.currentScript.src.replace(/tour\.js.*$/, '') : '';
   const wix = id => 'https://static.wixstatic.com/media/' + id + '/v1/fit/w_4096,h_2048,q_85/pano.jpg';

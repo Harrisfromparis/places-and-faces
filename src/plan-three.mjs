@@ -1,4 +1,4 @@
-// Places & Faces — 3D stacked-floor view in the brand palette. Loaded only when the 3D view opens.
+// Faces and Places — 3D stacked-floor view in the brand palette. Loaded only when the 3D view opens.
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/OrbitControls.js';
 

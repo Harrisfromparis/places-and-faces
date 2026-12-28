@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the Places & Faces landmark illustrations (data/landmarks/*.svg).
+"""Generates the Faces and Places landmark illustrations (data/landmarks/*.svg).
 Minimal line drawings, one-point perspective, brand palette. Run: python3 tools/make-illustrations.py"""
 import os
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'landmarks')

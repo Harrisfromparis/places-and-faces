@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Map of Ireland — Places &amp; Faces</title>
-<meta name="description" content="An all-island map of Ireland's 32 counties and four provinces with Census 2022 figures. Choose a county to find Places &amp; Faces route guides, then plan your visit.">
+<title>Map of Ireland — Faces and Places</title>
+<meta name="description" content="An all-island map of Ireland's 32 counties and four provinces with Census 2022 figures. Choose a county to find Faces and Places route guides, then plan your visit.">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="ireland.css">
@@ -15,9 +15,9 @@
 
 <header class="site-header">
   <div class="wrap bar">
-    <a class="mark" href="index.html" aria-label="Places and Faces, home">
+    <a class="mark" href="index.html" aria-label="Faces and Places, home">
       <svg class="mark-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V18a12 12 0 0 1 24 0v18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="4.5" fill="var(--accent)"/></svg>
-      <span>Places <em>&amp;</em> Faces</span>
+      <span>Faces <em>and</em> Places</span>
     </a>
     <nav aria-label="Main">
       <ul>
@@ -41,7 +41,7 @@
       <label class="irl-search">
         <span class="sr-only">Search counties, towns, places or a Northern Ireland postcode</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-        <input id="irlSearch" type="search" placeholder="County, town, place or BT postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="irlResults">
+        <input id="irlSearch" type="search" placeholder="County, town, address, Eircode or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="irlResults">
       </label>
       <ul id="irlResults" class="irl-results" role="listbox" aria-label="Search results" hidden></ul>
     </div>
@@ -110,6 +110,7 @@
         <button type="button" class="chip" id="irlShare">Copy link</button>
         <button type="button" class="chip" id="irlEmbed">Copy embed code</button>
         <button type="button" class="chip" id="irlGeo">Download GeoJSON</button>
+        <button type="button" class="chip" id="irlA11y">Download accessibility data</button>
         <button type="button" class="chip" id="irlSvgOut">Download SVG</button>
         <button type="button" class="chip" id="irlPrint">Print</button>
         <button type="button" class="chip" id="irlOffline">Save for offline</button>
@@ -118,7 +119,7 @@
     </details>
     <p id="irlToolMsg" class="small irl-msg" role="status"></p>
 
-    <p class="irl-credit small">Population: <a href="https://data.cso.ie/table/F1001" rel="noopener">CSO Census 2022</a> (CC BY 4.0) and <a href="https://www.nisra.gov.uk/census2021" rel="noopener">NISRA Census 2021</a>. County boundaries: <a href="https://github.com/jonnymccullagh/ireland-counties-geojson" rel="noopener">ireland-counties-geojson</a> (GPL-3.0), from © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>; traditional county lines. Gaeltacht and diocese boundaries: CSO via <a href="https://github.com/conormag/ireland-maps" rel="noopener">conormag/ireland-maps</a> (MIT). Street map: <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a>. NI postcodes: <a href="https://postcodes.io" rel="noopener">postcodes.io</a>.</p>
+    <p class="irl-credit small">Population: <a href="https://data.cso.ie/table/F1001" rel="noopener">CSO Census 2022</a> (CC BY 4.0) and <a href="https://www.nisra.gov.uk/census2021" rel="noopener">NISRA Census 2021</a>. County boundaries: <a href="https://github.com/jonnymccullagh/ireland-counties-geojson" rel="noopener">ireland-counties-geojson</a> (GPL-3.0), from © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>; traditional county lines. Gaeltacht and diocese boundaries: CSO via <a href="https://github.com/conormag/ireland-maps" rel="noopener">conormag/ireland-maps</a> (MIT). Street map: <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a>. NI postcodes: <a href="https://postcodes.io" rel="noopener">postcodes.io</a>. Address search: <a href="https://photon.komoot.io" rel="noopener">Photon</a> and <a href="https://nominatim.org" rel="noopener">Nominatim</a>, © OpenStreetMap contributors. Accessibility data follows <a href="https://a11yjson.org" rel="noopener">A11yJSON</a>.</p>
   </aside>
 
   <div class="irl-map-wrap">

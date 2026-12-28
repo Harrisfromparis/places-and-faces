@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.fill('#irlSearch', 'Port Lá'); pg.wait_for_timeout(200)
     ok('Irish-name search', 'Waterford' in pg.inner_text('#irlResults'))
     pg.fill('#irlSearch', 'X91 W5TX'); pg.wait_for_timeout(200)
-    ok('Eircode explained honestly', 'licensed Eircode' in pg.inner_text('#irlResults'))
+    ok('Eircode explained honestly', 'Find X91 W5TX on the map' in pg.inner_text('#irlResults') and 'may show the area' in pg.inner_text('#irlResults'))
     pg.fill('#irlSearch', 'cork'); pg.keyboard.press('Enter'); pg.wait_for_timeout(600)
     ok('search selects a county', pg.evaluate('__irl.county') == 'cork')
     # themes and language

@@ -1,4 +1,4 @@
-// Places & Faces — crafted SVG floor plan: rooms in paper tones, hairline walls, serif labels,
+// Faces and Places — crafted SVG floor plan: rooms in paper tones, hairline walls, serif labels,
 // clay route with a gentle flow, pan/zoom (buttons, wheel, drag, pinch, keyboard), tap to choose.
 import {seatNumber, floorName, nodeMap} from './plan-guide.mjs';
 

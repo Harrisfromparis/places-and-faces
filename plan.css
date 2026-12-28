@@ -509,3 +509,11 @@ h1{letter-spacing:-.025em}
 .topbar .map-link{color:#fff;text-decoration:none;font-weight:700;border-radius:var(--r-btn)}
 .topbar .map-link:hover{color:var(--clay);background:transparent}
 @media (max-width:1100px){.topbar .map-link span{display:none}}
+
+/* whole-route guide */
+.pv-whole{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pv-whole-h{margin:0 0 10px;font-weight:600}
+.pv-whole-row{display:flex;flex-wrap:wrap;gap:10px}
+.pv-whole-row .btn{flex:1 1 200px;min-height:48px}
+.pv-whole-note{margin:10px 0 0;min-height:1.4em;color:var(--muted,inherit);font-size:.92rem}
+#pvWhole[aria-pressed="true"]{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}

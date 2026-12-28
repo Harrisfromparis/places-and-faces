@@ -1,4 +1,4 @@
-// Places & Faces — plain-language guidance layer built on top of core.mjs (which stays untouched).
+// Faces and Places — plain-language guidance layer built on top of core.mjs (which stays untouched).
 // Pure functions: no DOM. Used by plan.mjs and safe to import in Node for checks.
 import {route, crowdLevel} from './core.mjs';
 

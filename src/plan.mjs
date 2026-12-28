@@ -1,10 +1,11 @@
-// Places & Faces — visitor route planner (plan.html). Plan → Preview → Go.
+// Faces and Places — visitor route planner (plan.html). Plan → Preview → Go.
 import {route, validate, entrance, nearEntrance, confidence, distance, bearing} from './core.mjs';
 import {parseCheckpoint} from './directory.mjs';
 import {LocalStorageAdapter} from './storage.mjs';
 import {PDR} from './pdr.mjs';
 import {NEEDS, PACES, CATEGORIES, LIFT_ALLOWANCE, destinations, buildSteps, expectations, explainConflict, routeChange, duration, durationWords, distanceWords, floorName, floorIndex, nodeMap, place, venueName, noiseWords, lightWords, seatNumber} from './plan-guide.mjs';
 import {FloorPlan} from './plan-floor.mjs';
+import {buildScript, scriptToText, scriptToUtterances, listeningSeconds, pickVoice as bestVoice} from './audio-guide.mjs';
 
 const $ = s => document.querySelector(s);
 const h = (tag, attrs = {}, ...kids) => {
@@ -55,7 +56,7 @@ const S = {
   b: null, place: null, published: false, start: null, startFromQR: false, dest: null,
   prefs: {}, pace: 'walk', r: null, steps: [], current: 0, view: 'plan', stage: 'plan',
   settings: Object.assign({text: '0', theme: 'standard', reduceMotion: false, speak: false, vibrate: false}, store.get('pf-settings', {})),
-  pv: {i: 0, playing: false, timer: null},
+  pv: {i: 0, playing: false, timer: null, whole: null},
   go: {phase: 'outdoor', i: 1, watch: null, pos: null, outdoor: null, consent: false, arrivedShown: false, pdr: null, motion: false}
 };
 let fp, three, threeMod, map, mapMod;
@@ -126,7 +127,7 @@ function bindComfort() {
 function renderVenue() {
   const b = S.b, name = venueName(b);
   $('#venueName').textContent = name; $('#topVenue').textContent = name;
-  document.title = `Plan your route — ${name} — Places & Faces`;
+  document.title = `Plan your route — ${name} — Faces and Places`;
   $('#venueAddr').textContent = S.place?.address || '';
   $('#venueTag').textContent = /illustrative|not surveyed/i.test(b.name) || b.id === 'demo-gp' ? 'Illustrative venue — not surveyed' : 'Audited venue';
   if (S.published) { const s = $('#venueSource'); s.hidden = false; s.textContent = 'Showing the venue’s latest published guide saved on this device.'; }
@@ -374,7 +375,7 @@ function bindStages() {
   $('#btnGo').addEventListener('click', openGo);
 }
 function setStage(s) {
-  if (S.stage === 'preview' && s !== 'preview') stopPlay();
+  if (S.stage === 'preview' && s !== 'preview') { stopPlay(); stopWhole(); }
   if (S.stage === 'go' && s !== 'go') stopGo();
   S.stage = s;
   $('#stagePlan').hidden = s !== 'plan'; $('#stagePreview').hidden = s !== 'preview'; $('#stageGo').hidden = s !== 'go';
@@ -483,8 +484,7 @@ function renderTools() {
 let voice = null;
 function pickVoice() {
   if (!('speechSynthesis' in window)) return null;
-  const vs = speechSynthesis.getVoices();
-  return vs.find(v => /en-IE/i.test(v.lang)) || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  return bestVoice(speechSynthesis.getVoices(), document.documentElement.lang || 'en-IE');
 }
 if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { voice = pickVoice(); });
 function speak(text) {
@@ -494,7 +494,8 @@ function speak(text) {
     const u = new SpeechSynthesisUtterance(text); voice ||= pickVoice();
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-IE';
     u.rate = .95;
-    return new Promise(res => { u.onend = u.onerror = res; speechSynthesis.speak(u); setTimeout(res, 20000); });
+    // Allow longer for longer text, so a slow voice is never cut off by the next line.
+    return new Promise(res => { u.onend = u.onerror = res; speechSynthesis.speak(u); setTimeout(res, Math.max(20000, text.length * 110)); });
   } catch { return Promise.resolve(); }
 }
 const buzz = () => { if (S.settings.vibrate && navigator.vibrate) navigator.vibrate([40, 60, 40]); };
@@ -519,7 +520,9 @@ function bindPreview() {
   $('#pvPrev').addEventListener('click', () => showStep(S.pv.i - 1, {user: true}));
   $('#pvNext').addEventListener('click', () => showStep(S.pv.i + 1, {user: true}));
   $('#pvPlay').addEventListener('click', () => S.pv.playing ? stopPlay(true) : startPlay());
-  $('#pvSpeak').addEventListener('change', e => { S.settings.speak = e.target.checked; applySettings(); if (e.target.checked) readStep(); else speechSynthesis?.cancel(); });
+  $('#pvSpeak').addEventListener('change', e => { stopWhole(); S.settings.speak = e.target.checked; applySettings(); if (e.target.checked) readStep(); else speechSynthesis?.cancel(); });
+  $('#pvWhole').addEventListener('click', () => S.pv.whole ? stopWhole(true) : playWhole());
+  $('#pvSave').addEventListener('click', saveGuide);
   $('#pvSpeed').addEventListener('change', () => { if (S.pv.playing) { clearTimeout(S.pv.timer); schedule(); } });
   $('#pvTour').addEventListener('click', () => { const u = $('#pvTour').dataset.url; if (u) window.open(u, '_blank', 'noopener'); });
   document.addEventListener('keydown', e => {
@@ -543,6 +546,7 @@ function openPreview(i = 0) {
 }
 function showStep(i, {user} = {}) {
   const n = S.steps.length; if (i < 0 || i >= n) return;
+  if (user) stopWhole();
   if (user && S.pv.playing) { clearTimeout(S.pv.timer); }
   S.pv.i = i; const st = S.steps[i], node = nodeMap(S.b).get(st.nodeId);
   const img = $('#pvImg'), src = photoFor(node);
@@ -579,7 +583,43 @@ function schedule(ms) {
     showStep(S.pv.i + 1);
   }, ms ?? +$('#pvSpeed').value);
 }
+// The whole visit as one guide: intro, what to expect, every step, then the end.
+function guideScript() {
+  return buildScript(S.b, S.r, {steps: S.steps, pace: S.pace, needs: NEEDS.filter(n => S.prefs[n.key]).map(n => n.label)});
+}
+async function playWhole() {
+  if (!S.r) return;
+  const note = $('#pvWholeNote');
+  if (!('speechSynthesis' in window)) { note.textContent = 'This browser can’t read aloud. You can save the guide as text instead.'; return; }
+  stopPlay();
+  const script = guideScript(), parts = scriptToUtterances(script), token = S.pv.whole = {};
+  $('#pvWhole').setAttribute('aria-pressed', 'true'); $('#pvWhole').querySelector('span').textContent = 'Stop listening';
+  note.textContent = `Playing the whole guide, about ${durationWords(listeningSeconds(script))}.`;
+  for (const part of parts) {
+    if (S.pv.whole !== token) return;
+    if (part.stepIndex != null) showStep(part.stepIndex);
+    await speak(part.text);
+    if (S.pv.whole === token) await new Promise(r => setTimeout(r, 500));
+  }
+  if (S.pv.whole === token) { stopWhole(); note.textContent = 'End of the guide.'; }
+}
+function stopWhole(say) {
+  if (!S.pv.whole) return;
+  S.pv.whole = null;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('#pvWhole').setAttribute('aria-pressed', 'false'); $('#pvWhole').querySelector('span').textContent = 'Listen to the whole guide';
+  if (say) $('#pvWholeNote').textContent = 'Stopped.';
+}
+function saveGuide() {
+  if (!S.r) return;
+  const script = guideScript(), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([scriptToText(script)], {type: 'text/plain;charset=utf-8'}));
+  a.download = (script.venue + ' to ' + script.destination).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() + '.txt';
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  $('#pvWholeNote').textContent = 'Guide saved as a text file.';
+}
 function startPlay() {
+  stopWhole();
   if (S.pv.i >= S.steps.length - 1) showStep(0);
   S.pv.playing = true; $('#pvPlay').setAttribute('aria-pressed', 'true'); $('#pvPlay').querySelector('span').textContent = 'Pause';
   announce('Playing the preview.');
@@ -687,7 +727,7 @@ function updateOutdoorSummary() {
   $('#goEta').textContent = `about ${Math.max(1, Math.round(left / speed / 60))} min at your pace`;
   const warn = $('#goWarn'), steps = $('#goSteps'); steps.replaceChildren();
   if (routed) {
-    warn.hidden = !res.warning || !S.prefs.stepFree; warn.textContent = 'Step-free route requested. Kerbs, surfaces and crossings along the way have not been checked by Places & Faces.';
+    warn.hidden = !res.warning || !S.prefs.stepFree; warn.textContent = 'Step-free route requested. Kerbs, surfaces and crossings along the way have not been checked by Faces and Places.';
     res.steps.slice(0, 12).forEach(s => steps.append(h('li', {}, s)));
   } else {
     const brg = bearing(pos, ent);
