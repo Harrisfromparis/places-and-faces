@@ -114,8 +114,15 @@ export function precisionWords(q, r) {
   return `Found ${join([r.label, r.sub])}.`;
 }
 
-let last = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// Nominatim allows one request a second. Requests are queued one behind another and spaced
+// immediately before each is sent, so searches that overlap can never bunch up.
+let nominatimQueue = Promise.resolve(), nominatimLast = 0;
+function nominatimTurn(gap, now) {
+  const turn = nominatimQueue.then(async () => { const since = now() - nominatimLast; if (since < gap) await wait(gap - since); nominatimLast = now(); });
+  nominatimQueue = turn.catch(() => {});
+  return turn;
+}
 async function getJSON(url, fetcher, timeout) {
   const c = typeof AbortController === 'function' ? new AbortController() : null;
   const t = c && setTimeout(() => c.abort(), timeout);
@@ -131,12 +138,12 @@ export async function geocode(q, {fetcher = globalThis.fetch, lang, limit = 5, n
   const text = String(q || '').trim();
   if (text.length < 3) return {results: [], source: null, error: 'Type at least three characters.'};
   const codes = detectPostcode(text), query = codes.length ? formatPostcode(text) : text;
-  const since = now() - last; if (since < gap) await wait(gap - since); last = now();
   try {
     const results = fromPhoton(await getJSON(photonUrl(query, {limit, lang, near}), fetcher, timeout));
     if (results.length) return {results, source: 'photon', error: null};
   } catch { /* fall through to the second service */ }
   try {
+    await nominatimTurn(gap, now);
     const results = fromNominatim(await getJSON(nominatimUrl(query, {limit, lang, countryCodes: codes.length === 1 ? [codes[0].cc] : null}), fetcher, timeout));
     return {results, source: 'nominatim', error: results.length ? null : 'No address matched. Try the street and town, or a nearby landmark.'};
   } catch {

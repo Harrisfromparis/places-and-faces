@@ -82,6 +82,21 @@ test('one unambiguous postcode narrows the fallback search to its country', asyn
   assert.equal(u.searchParams.get('q'), 'X91 PK31'); assert.equal(u.searchParams.get('countrycodes'), 'ie');
 });
 
+test('fallback requests are spaced one behind another, even when searches overlap', async () => {
+  const sent = [];
+  const fetcher = async u => { if (u.includes('nominatim')) sent.push(Date.now()); return ok(u.includes('photon') ? {features: []} : nominatimSample); };
+  await Promise.all([geocode('Paris', {gap: 120, fetcher}), geocode('Lyon', {gap: 120, fetcher}), geocode('Nice', {gap: 120, fetcher})]);
+  assert.equal(sent.length, 3);
+  assert.ok(sent[1] - sent[0] >= 110 && sent[2] - sent[1] >= 110, String(sent.map(t => t - sent[0])));
+});
+test('one unreadable venue map does not stop the export', () => {
+  const c = toCollection([places[0], {...places[0], id: 'x', buildingId: 'x', name: 'Other'}], {[places[0].buildingId]: b, x: {not: 'a map'}}, {now: NOW});
+  assert.equal(c.features.length, 2);
+  assert.equal(c.features[1].properties.facesAndPlaces.mapUnreadable, true);
+  assert.equal(c.features[1].properties.facesAndPlaces.facts, undefined);
+  assert.ok(c.features[0].properties.facesAndPlaces.facts);
+});
+
 // ───────── whole-visit guide
 const r = route(b, start, upstairs, {stepFree: true}, 'astar', NOW);
 const steps = buildSteps(b, r, {now: NOW});
@@ -95,7 +110,11 @@ test('the guide says the same things as the planner, in order', () => {
   for (const x of expectations(b, r, NOW)) assert.ok(script.sections[1].text.includes(x.text.replace(/\s+/g, ' ')), x.text);
   assert.match(script.sections[0].text, /Consultation 4 at Harbour GP Practice/);
   assert.match(script.sections[0].text, /chosen for: step-free/);
-  assert.doesNotMatch(script.title, /illustrative/);
+  assert.match(script.title, /\(sample venue\)$/);
+  assert.match(script.sections[0].text, /sample venue for illustration\. It is not a real building and has not been surveyed/);
+  assert.match(scriptToText(script), /has not been surveyed/);
+  const real = buildScript({...b, name: 'Garter Lane Arts Centre'}, r, {steps, now: NOW});
+  assert.doesNotMatch(real.title + real.sections[0].text, /sample/);
 });
 test('the guide can be saved as text and spoken section by section', () => {
   const text = scriptToText(script);
@@ -142,7 +161,9 @@ test('a venue exports as an A11yJSON-style place, and a demo is always labelled 
   assert.deepEqual(p.properties.accessibility.entrances, [{isLevel: false}]);
   assert.deepEqual(p.properties.accessibility.restrooms, [{isAccessibleWithWheelchair: true}]);
   const a = p.properties.accessibility;
-  assert.ok(a.accessibleWith?.wheelchair === true || a.partiallyAccessibleWith?.wheelchair === true);
+  assert.equal(a.accessibleWith, undefined, 'step-free reach alone never becomes a wheelchair claim');
+  assert.equal(a.partiallyAccessibleWith, undefined);
+  assert.ok(p.properties.facesAndPlaces.facts.stepFree > 0);
   assert.equal(p.properties.facesAndPlaces.illustrative, true);
   assert.equal(p.properties.facesAndPlaces.surveyed, false);
   assert.doesNotThrow(() => JSON.stringify(p));

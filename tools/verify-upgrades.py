@@ -35,7 +35,7 @@ with sync_playwright() as p:
     with pg.expect_download() as d: pg.click('#pvSave')
     path = d.value.path(); text = open(path, encoding='utf-8').read()
     ok('guide saves as a text file', d.value.suggested_filename.endswith('.txt') and 'Step 1 of' in text and 'What to expect' in text, d.value.suggested_filename)
-    ok('saved guide names the venue without the demo label', 'Harbour GP Practice' in text.splitlines()[0] and 'illustrative' not in text.splitlines()[0], text.splitlines()[0])
+    ok('saved guide names the venue and keeps the sample warning', 'Harbour GP Practice' in text.splitlines()[0] and 'has not been surveyed' in text, text.splitlines()[0])
     has_speech = pg.evaluate("'speechSynthesis' in window")
     pg.click('#pvWhole'); pg.wait_for_timeout(400)
     if has_speech:

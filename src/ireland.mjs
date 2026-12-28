@@ -40,7 +40,7 @@ async function loadCore() {
 function setPlaces(raw, merge) {
   const rows = typeof raw === 'string' ? JSON.parse(raw) : raw, list = adaptDirectory(rows);
   const extra = Array.isArray(rows) ? rows : rows.places || rows.features?.map(f => f.properties) || [];
-  const add = list.map((p, i) => ({...p, category: extra[i]?.category || 'other', accessibility: extra[i]?.accessibility || {}, planner: extra[i]?.planner || 'plan.html', tour: extra[i]?.tour || null, imported: merge}));
+  const add = list.map((p, i) => ({...p, category: extra[i]?.category || 'other', accessibility: extra[i]?.accessibility || {}, planner: extra[i]?.planner || 'plan.html', tour: extra[i]?.tour || null, surveyed: extra[i]?.surveyed === true, website: extra[i]?.website || null, imported: merge}));
   S.places = merge ? S.places.concat(add) : add;
   for (const k in S.byCounty) S.byCounty[k] = [];
   for (const p of S.places) { const f = countyAt([p.lon, p.lat], S.data.counties.features); p.county = f?.properties.id || null; if (p.county) S.byCounty[p.county].push(p); }
@@ -235,7 +235,7 @@ function renderList() {
 }
 
 // ───────────── search ─────────────
-let results = [], active = -1;
+let results = [], active = -1, lookupTurn = 0;
 const norm = s => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function search(q) {
   const box = $('irlResults'), n = norm(q.trim());
@@ -262,6 +262,7 @@ function search(q) {
 }
 async function choose(r) {
   if (!r || r.type === 'note') return;
+  const turn = ++lookupTurn; // any newer choice makes an address lookup still in flight stale
   $('irlResults').hidden = true; $('irlSearch').setAttribute('aria-expanded', 'false');
   if (r.type === 'county') selectCounty(r.id);
   else if (r.type === 'province') { await setMode('provinces', {quiet: true}); selectProvince(r.id); }
@@ -277,10 +278,11 @@ async function choose(r) {
   else if (r.type === 'address') {
     $('irlToolMsg').textContent = 'Searching the open map…';
     const c = S.map?.getCenter?.(), found = await geocode(r.q, {lang: S.ga ? 'ga' : 'en', near: c ? {lat: c.lat, lon: c.lng} : null});
+    if (turn !== lookupTurn) return;
     const hit = found.results[0];
     if (!hit) { $('irlToolMsg').textContent = found.error || 'No address matched.'; announce($('irlToolMsg').textContent); return; }
     const pt = [hit.lon, hit.lat], f = countyAt(pt, S.data.counties.features);
-    if (f) S.county = f.properties.id;
+    S.county = f ? f.properties.id : null; if (!f) S.province = null;
     await flyTo(pt, hit.kind && /city|town|administrative|county|state|country/.test(hit.kind) ? 11 : 16); syncAll();
     const words = precisionWords(r.q, hit) + (f ? '' : ' This is outside the island of Ireland, so county figures do not apply.');
     $('irlToolMsg').textContent = words; announce(words);

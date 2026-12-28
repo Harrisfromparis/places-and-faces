@@ -15,10 +15,12 @@ export function buildScript(b, r, {steps, pace = 'walk', now = Date.now(), needs
   const ns = nodeMap(b), dest = ns.get(r.path.at(-1)), venue = venueName(b);
   const list = steps || buildSteps(b, r, {now});
   const d = duration(r, pace), follow = list.length - 1;
+  // venueName() tidies the title, so the sample warning is said in full here: a saved or printed guide has no on-screen banner.
+  const sample = /illustrative|not surveyed/i.test(b.name);
   const sections = [];
   sections.push({
     id: 'intro', heading: 'Your route',
-    text: tidy(`This is your route to ${place(dest)} at ${venue}. It is about ${Math.round(r.metres)} metres and takes ${durationWords(d.seconds)} at a ${pace === 'walk' ? 'walking' : 'steadier'} pace. There ${follow === 1 ? 'is 1 step' : `are ${follow} steps`} to follow.${needs.length ? ` This route was chosen for: ${needs.map(lowerFirst).join(', ')}.` : ''}`)
+    text: tidy(`This is your route to ${place(dest)} at ${venue}. It is about ${Math.round(r.metres)} metres and takes ${durationWords(d.seconds)} at a ${pace === 'walk' ? 'walking' : 'steadier'} pace. There ${follow === 1 ? 'is 1 step' : `are ${follow} steps`} to follow.${sample ? ' Please note: this is a sample venue for illustration. It is not a real building and has not been surveyed.' : ''}${needs.length ? ` This route was chosen for: ${needs.map(lowerFirst).join(', ')}.` : ''}`)
   });
   const exp = expectations(b, r, now).map(x => x.text);
   if (exp.length) sections.push({id: 'expect', heading: 'What to expect', text: tidy(exp.join(' '))});
@@ -27,7 +29,7 @@ export function buildScript(b, r, {steps, pace = 'walk', now = Date.now(), needs
     else sections.push({id: 'step' + i, heading: `Step ${i} of ${follow}`, text: tidy(`${st.title} ${st.detail}`), stepIndex: i});
   });
   sections.push({id: 'end', heading: 'When you arrive', text: tidy(`That is the whole route. You can listen again, go one step at a time, or ask the staff at ${venue} for help at any point.`)});
-  return {title: `Route guide: ${venue}, to ${place(dest)}`, venue, destination: place(dest), floor: floorName(b, dest.floor), sections};
+  return {title: `Route guide: ${venue}, to ${place(dest)}${sample ? ' (sample venue)' : ''}`, sample, venue, destination: place(dest), floor: floorName(b, dest.floor), sections};
 }
 
 /** Plain text for saving, printing or pasting into a message. */

@@ -520,7 +520,7 @@ function bindPreview() {
   $('#pvPrev').addEventListener('click', () => showStep(S.pv.i - 1, {user: true}));
   $('#pvNext').addEventListener('click', () => showStep(S.pv.i + 1, {user: true}));
   $('#pvPlay').addEventListener('click', () => S.pv.playing ? stopPlay(true) : startPlay());
-  $('#pvSpeak').addEventListener('change', e => { S.settings.speak = e.target.checked; applySettings(); if (e.target.checked) readStep(); else speechSynthesis?.cancel(); });
+  $('#pvSpeak').addEventListener('change', e => { stopWhole(); S.settings.speak = e.target.checked; applySettings(); if (e.target.checked) readStep(); else speechSynthesis?.cancel(); });
   $('#pvWhole').addEventListener('click', () => S.pv.whole ? stopWhole(true) : playWhole());
   $('#pvSave').addEventListener('click', saveGuide);
   $('#pvSpeed').addEventListener('change', () => { if (S.pv.playing) { clearTimeout(S.pv.timer); schedule(); } });

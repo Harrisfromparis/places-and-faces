@@ -10,8 +10,6 @@ Status: **draft for review**. Nothing here is an award or a published standard y
 |---|---|---|
 | `geometry` | Position of the entrance | Directory entry |
 | `properties.name`, `category`, `address.text` | What and where the place is | Directory entry |
-| `properties.accessibility.accessibleWith.wheelchair` | Every destination in the venue can be reached step-free from the entrance | Worked out from the venue map |
-| `properties.accessibility.partiallyAccessibleWith.wheelchair` | Some, not all, destinations can be reached step-free | Worked out from the venue map |
 | `properties.accessibility.entrances[].isLevel` | The entrance is level (a ramp is reported as not level) | Venue map |
 | `properties.accessibility.restrooms[].isAccessibleWithWheelchair` | One entry per accessible toilet on the map | Venue map |
 | `properties.facesAndPlaces.facts` | Counts and readings A11yJSON has no confirmed field for: destinations, step-free reach, quiet rooms, seating, lift, floors, sound and light (0 to 5) | Venue map |
@@ -26,5 +24,6 @@ Status: **draft for review**. Nothing here is an award or a published standard y
 ## What the data never claims
 
 - It reports what the venue map records. It does not score, rank or award.
+- It never states that a venue is wheelchair accessible. A step-free route says nothing about door widths, gradients or turning space, so A11yJSON's `accessibleWith.wheelchair` flags are left out until an on-site audit and agreed criteria support them. Step-free reach is given as a count in `facesAndPlaces.facts`.
 - A sample venue is always marked `illustrative: true`.
 - Observations can change. The file carries the time it was generated.

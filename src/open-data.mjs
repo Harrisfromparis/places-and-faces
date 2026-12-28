@@ -2,8 +2,10 @@
 // The envelope follows A11yJSON's PlaceInfo (https://a11yjson.org, MIT, by Sozialhelden e.V.):
 // a GeoJSON-style object with `geometry` and `properties.accessibility`.
 // Only A11yJSON fields confirmed against its published example are used:
-//   accessibility.accessibleWith / partiallyAccessibleWith {wheelchair},
 //   accessibility.entrances[].isLevel, accessibility.restrooms[].isAccessibleWithWheelchair.
+// The export never sets A11yJSON's wheelchair flags (accessibleWith / partiallyAccessibleWith):
+// a step-free route says nothing about door widths, gradients or turning space, so that claim
+// needs an on-site audit and agreed criteria. Step-free reach is reported as a plain count instead.
 // Everything A11yJSON does not cover in that example (sound, light, quiet room, seating, route counts)
 // sits under `properties.facesAndPlaces`, so other A11yJSON readers can ignore it safely.
 import {route} from './core.mjs';
@@ -60,8 +62,6 @@ export function toPlaceInfo(place, b, {now = Date.now(), generated = new Date(no
   if (place.planner) out.properties.infoPageUrl = place.planner;
   if (!b) return out;
   const f = venueFacts(b, now), acc = out.properties.accessibility;
-  if (f.destinations && f.stepFree === f.destinations) acc.accessibleWith = {wheelchair: true};
-  else if (f.stepFree > 0) acc.partiallyAccessibleWith = {wheelchair: true};
   if (f.entrance) acc.entrances = [{isLevel: f.entrance.level}];
   if (f.accessibleToilets) acc.restrooms = Array.from({length: f.accessibleToilets}, () => ({isAccessibleWithWheelchair: true}));
   out.properties.facesAndPlaces.facts = f;
@@ -76,7 +76,12 @@ export function toCollection(places, buildings = {}, opts = {}) {
     format: FORMAT,
     generated: new Date(now).toISOString(),
     licence: 'Venue observations published by Faces and Places. Observations can change; check with the venue on the day.',
-    features: places.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon))
-      .map(p => ({type: 'Feature', ...toPlaceInfo(p, buildings[p.buildingId || p.id], {now})}))
+    features: places.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map(p => {
+      // One unreadable venue map must not stop the whole download: that place is exported without computed facts.
+      let info;
+      try { info = toPlaceInfo(p, buildings[p.buildingId || p.id], {now}); }
+      catch { info = toPlaceInfo(p, undefined, {now}); info.properties.facesAndPlaces.mapUnreadable = true; }
+      return {type: 'Feature', ...info};
+    })
   };
 }
