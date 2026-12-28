@@ -1,8 +1,8 @@
-# Places & Faces
+# Faces and Places
 
 Door-to-seat route planning and venue previews, built on universal design. *Change the environment, not the person.*
 
-Live site: the Places & Faces Wix site (static files from this repository).
+Live site: the Faces and Places Wix site (static files from this repository).
 
 ## What's here
 

@@ -1,4 +1,4 @@
-// Places & Faces — visitor route planner (plan.html). Plan → Preview → Go.
+// Faces and Places — visitor route planner (plan.html). Plan → Preview → Go.
 import {route, validate, entrance, nearEntrance, confidence, distance, bearing} from './core.mjs';
 import {parseCheckpoint} from './directory.mjs';
 import {LocalStorageAdapter} from './storage.mjs';
@@ -127,7 +127,7 @@ function bindComfort() {
 function renderVenue() {
   const b = S.b, name = venueName(b);
   $('#venueName').textContent = name; $('#topVenue').textContent = name;
-  document.title = `Plan your route — ${name} — Places & Faces`;
+  document.title = `Plan your route — ${name} — Faces and Places`;
   $('#venueAddr').textContent = S.place?.address || '';
   $('#venueTag').textContent = /illustrative|not surveyed/i.test(b.name) || b.id === 'demo-gp' ? 'Illustrative venue — not surveyed' : 'Audited venue';
   if (S.published) { const s = $('#venueSource'); s.hidden = false; s.textContent = 'Showing the venue’s latest published guide saved on this device.'; }
@@ -727,7 +727,7 @@ function updateOutdoorSummary() {
   $('#goEta').textContent = `about ${Math.max(1, Math.round(left / speed / 60))} min at your pace`;
   const warn = $('#goWarn'), steps = $('#goSteps'); steps.replaceChildren();
   if (routed) {
-    warn.hidden = !res.warning || !S.prefs.stepFree; warn.textContent = 'Step-free route requested. Kerbs, surfaces and crossings along the way have not been checked by Places & Faces.';
+    warn.hidden = !res.warning || !S.prefs.stepFree; warn.textContent = 'Step-free route requested. Kerbs, surfaces and crossings along the way have not been checked by Faces and Places.';
     res.steps.slice(0, 12).forEach(s => steps.append(h('li', {}, s)));
   } else {
     const brg = bearing(pos, ent);

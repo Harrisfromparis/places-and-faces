@@ -1,6 +1,6 @@
 # Attribution and upstream status
 
-Places & Faces route planner and venue studio. Routing engine, venue studio logic, demo data and tests: Places Navigation Ultimate v0.3 (independently written, MIT; see LICENSE). Visitor planner interface, illustrations and styling: Places & Faces.
+Faces and Places route planner and venue studio. Routing engine, venue studio logic, demo data and tests: Places Navigation Ultimate v0.3 (independently written, MIT; see LICENSE). Visitor planner interface, illustrations and styling: Places & Faces.
 
 No application source from the five reference projects was copied or merged.
 

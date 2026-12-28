@@ -1,4 +1,4 @@
-// Places & Faces — street map (MapLibre, self-hosted, loaded on first use).
+// Faces and Places — street map (MapLibre, self-hosted, loaded on first use).
 import {accuracyRing} from './geo.mjs';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';

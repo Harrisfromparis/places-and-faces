@@ -1,4 +1,4 @@
-// Places & Faces offline support for the Map of Ireland.
+// Faces and Places offline support for the Map of Ireland.
 // Pages ask for files to be saved (button "Save for offline"); this worker serves them when the network is unavailable.
 const CACHE = 'pf-ireland-v1';
 self.addEventListener('install', () => self.skipWaiting());

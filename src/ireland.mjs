@@ -1,4 +1,4 @@
-// Map of Ireland — Places & Faces. One shared state, two renderers:
+// Map of Ireland — Faces and Places. One shared state, two renderers:
 // a lightweight SVG engine (counties, provinces, statistics, culture) and MapLibre (street, guides).
 import {adaptDirectory} from './directory.mjs';
 import {IRELAND, bounds, countyAt, haversineKm, areaKm2, isEircode, isNIPostcode} from './ireland/geo.mjs';
@@ -147,7 +147,7 @@ function placeCard(p) {
   const a = p.accessibility || {};
   return `<strong>${esc(p.name)}</strong><br><small>${esc(p.address)} · ${esc(CATS[p.category] || 'Other')}</small>
     <ul class="irl-acc">${Object.entries(ACCESS).map(([k, l]) => `<li class="${a[k] === true ? 'yes' : a[k] === false ? 'no' : 'nv'}">${l}: ${a[k] === true ? 'yes, verified' : a[k] === false ? 'no' : 'not verified'}</li>`).join('')}</ul>
-    <p class="irl-acc-note">Marked yes only when Places &amp; Faces has verified it on site.</p>
+    <p class="irl-acc-note">Marked yes only when Faces and Places has verified it on site.</p>
     <a href="${esc(site(p.planner))}">Plan the visit →</a>${p.tour ? ` · <a href="${esc(site(p.tour))}">360° preview →</a>` : ''}`;
 }
 function openPlace(p) {
@@ -209,7 +209,7 @@ function renderDetail() {
       ${towns.length ? `<p class="small muted">Largest towns, Census 2022: ${towns.map(t => `<button type="button" class="linkish" data-town="${esc(t[0])}">${esc(t[0])}</button> ${fmt(t[3])}`).join(' · ')}</p>` : ''}
       ${g.length ? `<ul class="irl-guides">${g.map(pl => `<li><button type="button" data-place="${esc(pl.id)}">${esc(pl.name)}<small>${esc(pl.address)} · ${esc(CATS[pl.category] || 'Other')}</small></button></li>`).join('')}</ul>`
         : `<p class="muted">No route guides in ${esc(cname(p))} yet${S.cats.size || S.access.size || S.radius ? ' that match your filters' : ''}.</p>`}
-      <div class="row"><a class="btn" href="${site('index.html#contact')}">${g.length ? 'Add a venue' : 'Bring Places &amp; Faces to ' + esc(p.name)}</a><button type="button" class="chip irl-clear">Whole island</button></div>`;
+      <div class="row"><a class="btn" href="${site('index.html#contact')}">${g.length ? 'Add a venue' : 'Bring Faces and Places to ' + esc(p.name)}</a><button type="button" class="chip irl-clear">Whole island</button></div>`;
   } else if (S.province) {
     const cs = S.data.counties.features.filter(f => f.properties.province === S.province);
     const total = cs.reduce((a, f) => a + (pop(f.properties.id) || 0), 0), hasNI = cs.some(f => f.properties.ni);
@@ -394,7 +394,7 @@ async function boot() {
   $('irlGa').addEventListener('change', e => { S.ga = e.target.checked; document.documentElement.lang = S.ga ? 'ga' : 'en-IE'; drawSvg(); renderDetail(); renderList(); pushState(); });
   $('irlMotion').checked = S.reduce; $('irlMotion').addEventListener('change', e => { S.reduce = e.target.checked; });
   $('irlShare').addEventListener('click', () => copy(location.href, 'Link'));
-  $('irlEmbed').addEventListener('click', () => { const u = new URL(location.href); u.searchParams.set('embed', '1'); copy(`<iframe src="${u.href}" title="Map of Ireland, Places and Faces" width="100%" height="560" style="border:0" loading="lazy"></iframe>`, 'Embed code'); });
+  $('irlEmbed').addEventListener('click', () => { const u = new URL(location.href); u.searchParams.set('embed', '1'); copy(`<iframe src="${u.href}" title="Map of Ireland, Faces and Places" width="100%" height="560" style="border:0" loading="lazy"></iframe>`, 'Embed code'); });
   $('irlGeo').addEventListener('click', exportGeoJSON);
   $('irlA11y')?.addEventListener('click', exportOpenData);
   $('irlSvgOut').addEventListener('click', () => { if (!SVG_MODES.has(S.mode)) { $('irlToolMsg').textContent = 'Switch to Counties, Provinces, Statistics or Culture to download an SVG.'; return; } download('places-and-faces-ireland.svg', S.svg.svgText(), 'image/svg+xml'); $('irlToolMsg').textContent = 'SVG downloaded.'; });
