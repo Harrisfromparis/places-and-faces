@@ -211,3 +211,33 @@ nav a:hover{color:var(--accent)}
 .foot a:hover{color:var(--accent)}
 .pair .section-head h2{font-size:clamp(2rem,4.2vw,3.2rem);margin:0}
 .planner-grid{z-index:1}
+
+/* The way in: a scroll story of real stills that leads into the 360° walk. Moves only when the visitor scrolls. */
+.wayin{background:var(--black);color:#fff;padding:clamp(3rem,7vw,5.5rem) 0 clamp(2rem,5vw,4rem)}
+.wayin-head{margin-bottom:clamp(1rem,3vw,2rem)}
+.wayin-head .lede{color:rgba(255,255,255,.85);max-width:40rem;margin-top:1rem}
+.wayin-frame{position:sticky;top:64px;z-index:2;background:var(--black);padding:.75rem 0}
+.wayin-shot{position:relative;aspect-ratio:16/10;max-height:46vh;width:100%;border-radius:12px;overflow:hidden;background:#111}
+.wayin-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.wayin-shot img.on{opacity:1}
+.wayin-where{position:absolute;left:0;right:0;bottom:0;padding:2.5rem 1rem .8rem;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));font-weight:700}
+.wayin-rail{display:flex;gap:6px;margin-top:.6rem}
+.wayin-rail i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+.wayin-rail i.done{background:#fff}
+.wayin-rail i.now{background:var(--accent)}
+.wayin-steps{list-style:none;margin:0;padding:0}
+.wayin-steps li{min-height:52vh;padding:2rem 0 2rem 1rem;border-top:1px solid rgba(255,255,255,.16);border-left:4px solid transparent;display:flex;flex-direction:column;justify-content:center;gap:.75rem}
+.wayin-steps li.now{border-left-color:var(--accent)}
+.wayin-steps .n{font-weight:800;font-size:.9rem;letter-spacing:.1em;color:var(--accent)}
+.wayin-steps h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;font-size:clamp(1.7rem,4vw,2.6rem)}
+.wayin-steps p{max-width:34rem;margin:0;color:rgba(255,255,255,.88)}
+.wayin-btn{align-self:flex-start;margin-top:.25rem;display:inline-flex;align-items:center;min-height:48px;padding:0 1.25rem;border-radius:var(--r);border:2px solid #fff;background:none;color:#fff;font:700 .95rem var(--sans);cursor:pointer}
+.wayin-btn.go{background:var(--accent);border-color:var(--accent);color:#000}
+.wayin :focus-visible{outline-color:#fff}
+@media (min-width:900px){
+  .wayin-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:3rem;align-items:start}
+  .wayin-frame{top:calc(64px + 1.25rem);padding:0}
+  .wayin-shot{max-height:72vh}
+  .wayin-steps li{min-height:78vh}
+  .wayin-steps li:first-child{border-top:0}
+}
