@@ -66,6 +66,32 @@
     start.hidden = true;
     mark(scene);
   };
+  // The 360° walk. Where the page holds it as a pop-up (.look-pop), a step opens it over the page;
+  // otherwise the page scrolls to it. Either way the keyboard goes to the 360° view.
+  const look = document.getElementById('look-around'), closeBtn = document.getElementById('lookClose');
+  const pop = !!(look && look.classList.contains('look-pop'));
+  let opener = null;
+  const focusPano = () => { const pano = document.getElementById('pano'); if (pano && viewer) { if (!pano.hasAttribute('tabindex')) pano.tabIndex = 0; pano.focus({preventScroll: true}); } };
+  const closeWalk = () => {
+    if (!pop || look.hidden) return;
+    look.hidden = true; document.documentElement.classList.remove('look-open');
+    if (opener) opener.focus({preventScroll: true});
+  };
+  const openWalk = (scene, from) => {
+    if (!pop) { boot(scene); look && look.scrollIntoView({block: 'start'}); focusPano(); return; }
+    opener = from || null;
+    look.hidden = false; document.documentElement.classList.add('look-open');
+    boot(scene);
+    if (viewer && viewer.resize) viewer.resize();
+    focusPano();
+  };
+  if (pop) {
+    if (closeBtn) closeBtn.addEventListener('click', closeWalk);
+    look.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeWalk(); } });
+    look.addEventListener('click', e => { if (e.target === look) closeWalk(); });
+    document.querySelectorAll('a[href="#look-around"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openWalk('outside', a); }));
+  }
+
   // The way in: scroll story of flat stills cut from the same 360° photos. Each step opens the walk at that space.
   const shot = document.getElementById('wayinShot'), rail = document.getElementById('wayinRail'), steps = document.getElementById('wayinSteps'), where = document.getElementById('wayinWhere');
   if (shot && rail && steps && where) {
@@ -81,10 +107,7 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'wayin-btn' + (i === last ? ' go' : '');
       b.textContent = i === last ? 'Start the 360° walk' : 'Look around here in 360°';
       b.addEventListener('click', () => {
-        boot(i === last ? 'outside' : s.id);
-        document.getElementById('look-around').scrollIntoView({block: 'start'});
-        // Hand the keyboard to the 360° view so the arrow keys look around straight away.
-        const pano = document.getElementById('pano'); if (pano && viewer) { if (!pano.hasAttribute('tabindex')) pano.tabIndex = 0; pano.focus({preventScroll: true}); }
+        openWalk(i === last ? 'outside' : s.id, b);
       });
       li.append(n, h, p, b); steps.appendChild(li);
     });

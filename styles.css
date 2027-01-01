@@ -241,3 +241,16 @@ nav a:hover{color:var(--accent)}
   .wayin-steps li{min-height:78vh}
   .wayin-steps li:first-child{border-top:0}
 }
+
+/* The 360° walk as a pop-up over the page, opened from The way in. */
+.look-pop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:clamp(.5rem,2vw,1.5rem);overflow:auto}
+.look-pop[hidden]{display:none}
+.look-pop-in{width:min(1200px,100%);background:#fff;border-radius:12px;padding:clamp(.9rem,2vw,1.5rem)}
+.look-pop-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.75rem}
+.look-pop-top .eyebrow{margin:0}
+.look-close{min-height:44px;padding:0 1.1rem;border-radius:var(--r);border:1.5px solid var(--black);background:#fff;color:var(--black);font:700 .95rem var(--sans);cursor:pointer}
+.look-close:hover{background:var(--black);color:#fff}
+.look-pop .pano-shell{max-height:64vh}
+.look-pop .pano-note{color:var(--ink)}
+html.look-open{overflow:hidden}
+@media (max-width:640px){.look-pop{align-items:flex-start;padding:.5rem}.look-pop .pano-shell{aspect-ratio:1/1;max-height:52vh;min-height:260px}.look-pop-top .eyebrow{font-size:.7rem}}
