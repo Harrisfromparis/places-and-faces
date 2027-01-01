@@ -66,6 +66,37 @@
     start.hidden = true;
     mark(scene);
   };
+  // The way in: scroll story of flat stills cut from the same 360° photos. Each step opens the walk at that space.
+  const shot = document.getElementById('wayinShot'), rail = document.getElementById('wayinRail'), steps = document.getElementById('wayinSteps'), where = document.getElementById('wayinWhere');
+  if (shot && rail && steps && where) {
+    const last = SCENES.length - 1;
+    SCENES.forEach((s, i) => {
+      const img = new Image(); img.src = BASE + 'assets/pano/still-' + s.id + '.jpg'; img.alt = ''; img.loading = i < 2 ? 'eager' : 'lazy'; if (!i) img.className = 'on';
+      shot.insertBefore(img, where);
+      rail.appendChild(document.createElement('i'));
+      const li = document.createElement('li'); li.dataset.i = i;
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = 'STEP ' + (i + 1) + ' OF ' + SCENES.length;
+      const h = document.createElement('h3'); h.textContent = s.title;
+      const p = document.createElement('p'); p.textContent = s.note;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'wayin-btn' + (i === last ? ' go' : '');
+      b.textContent = i === last ? 'Start the 360° walk' : 'Look around here in 360°';
+      b.addEventListener('click', () => { boot(i === last ? 'outside' : s.id); document.getElementById('look-around').scrollIntoView({block: 'start'}); });
+      li.append(n, h, p, b); steps.appendChild(li);
+    });
+    const imgs = [...shot.querySelectorAll('img')], bars = [...rail.children], cards = [...steps.children];
+    const show = i => {
+      imgs.forEach((m, k) => m.classList.toggle('on', k === i));
+      bars.forEach((x, k) => { x.classList.toggle('done', k < i); x.classList.toggle('now', k === i); });
+      cards.forEach((c, k) => c.classList.toggle('now', k === i));
+      where.textContent = (i + 1) + '. ' + SCENES[i].title;
+    };
+    show(0);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(+e.target.dataset.i); }), {rootMargin: '-55% 0px -40% 0px'});
+      cards.forEach(c => io.observe(c));
+    } else cards.forEach(c => c.classList.add('now'));
+  }
+
   start.addEventListener('click', () => boot('outside'));
   chips.forEach(c => c.addEventListener('click', () => boot(c.dataset.scene)));
 })();
