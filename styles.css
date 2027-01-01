@@ -226,8 +226,8 @@ nav a:hover{color:var(--accent)}
 .wayin-rail i.done{background:#fff}
 .wayin-rail i.now{background:var(--accent)}
 .wayin-steps{list-style:none;margin:0;padding:0}
-.wayin-steps li{min-height:52vh;padding:2rem 0;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;justify-content:center;gap:.75rem;opacity:.45;transition:opacity .3s}
-.wayin-steps li.now{opacity:1}
+.wayin-steps li{min-height:52vh;padding:2rem 0 2rem 1rem;border-top:1px solid rgba(255,255,255,.16);border-left:4px solid transparent;display:flex;flex-direction:column;justify-content:center;gap:.75rem}
+.wayin-steps li.now{border-left-color:var(--accent)}
 .wayin-steps .n{font-weight:800;font-size:.9rem;letter-spacing:.1em;color:var(--accent)}
 .wayin-steps h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;font-size:clamp(1.7rem,4vw,2.6rem)}
 .wayin-steps p{max-width:34rem;margin:0;color:rgba(255,255,255,.88)}

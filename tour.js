@@ -80,7 +80,12 @@
       const p = document.createElement('p'); p.textContent = s.note;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'wayin-btn' + (i === last ? ' go' : '');
       b.textContent = i === last ? 'Start the 360° walk' : 'Look around here in 360°';
-      b.addEventListener('click', () => { boot(i === last ? 'outside' : s.id); document.getElementById('look-around').scrollIntoView({block: 'start'}); });
+      b.addEventListener('click', () => {
+        boot(i === last ? 'outside' : s.id);
+        document.getElementById('look-around').scrollIntoView({block: 'start'});
+        // Hand the keyboard to the 360° view so the arrow keys look around straight away.
+        const pano = document.getElementById('pano'); if (pano && viewer) { if (!pano.hasAttribute('tabindex')) pano.tabIndex = 0; pano.focus({preventScroll: true}); }
+      });
       li.append(n, h, p, b); steps.appendChild(li);
     });
     const imgs = [...shot.querySelectorAll('img')], bars = [...rail.children], cards = [...steps.children];
@@ -91,10 +96,16 @@
       where.textContent = (i + 1) + '. ' + SCENES[i].title;
     };
     show(0);
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(+e.target.dataset.i); }), {rootMargin: '-55% 0px -40% 0px'});
-      cards.forEach(c => io.observe(c));
-    } else cards.forEach(c => c.classList.add('now'));
+    // The active step is the one whose middle is nearest a line 60% down the window. Measured on scroll, so it does not depend on observer margins.
+    let cur = 0, tick = false;
+    const pick = () => {
+      tick = false;
+      const line = window.innerHeight * 0.6; let best = 0, gap = Infinity;
+      cards.forEach((c, k) => { const r = c.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - line); if (d < gap) { gap = d; best = k; } });
+      if (best !== cur) { cur = best; show(best); }
+    };
+    const queue = () => { if (!tick) { tick = true; requestAnimationFrame(pick); } };
+    addEventListener('scroll', queue, {passive: true}); addEventListener('resize', queue);
   }
 
   start.addEventListener('click', () => boot('outside'));
